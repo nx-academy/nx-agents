@@ -8,7 +8,7 @@ I build them to learn how agents work, and to solve real problems on NX.
 
 | Agent | What it does | Status |
 | --- | --- | --- |
-| [Scout](docs/scout.md) | Reads RSS feeds and picks the few articles worth my time | Design |
+| [Scout](docs/scout.md) | Reads RSS feeds and picks the few articles worth my time | In progress |
 
 ## Related repositories
 

@@ -1,0 +1,33 @@
+# Feeds read by Scout.
+
+[[feeds]]
+name = "Master.dev Blog"
+url = "https://blog.master.dev/feed/"
+
+[[feeds]]
+name = "Josh W. Comeau"
+url = "https://www.joshwcomeau.com/rss.xml"
+
+[[feeds]]
+name = "Simon Willison"
+url = "https://simonwillison.net/atom/entries/"
+
+[[feeds]]
+name = "Martin Fowler"
+url = "https://martinfowler.com/feed.atom"
+
+[[feeds]]
+name = "Cloudflare Blog"
+url = "https://blog.cloudflare.com/rss/"
+
+[[feeds]]
+name = "GitHub Blog"
+url = "https://github.blog/feed/"
+
+[[feeds]]
+name = "Docker Blog"
+url = "https://www.docker.com/blog/feed/"
+
+[[feeds]]
+name = "Kubernetes Blog"
+url = "https://kubernetes.io/feed.xml"

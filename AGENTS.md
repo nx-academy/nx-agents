@@ -12,8 +12,9 @@ Before working on an agent, read its design document in `docs/`.
 ## How to work with Thomas
 
 - Speak French with him. Write code, comments, documentation and commit messages in English.
-- **Do not write the core of an agent for him** (the agent loop, the prompts, the tool definitions) unless he asks. Explain, ask questions,
-  review his code. You can write the plumbing: configuration, RSS parsing, storage, tests.
+- **You write the code, including the core of an agent** (the agent loop, the prompts, the tool definitions). Before writing a part, explain
+  what it does and why. Keep each change small enough to be reviewed together, and check that he can explain it before moving on.
+- **Some decisions stay his**: the editorial line, the labels, and the trade-offs. Ask, do not guess.
 - Take small steps. One version of an agent at a time, as described in its document.
 - Never commit without his approval. He pushes himself.
 
@@ -31,4 +32,7 @@ Never commit API keys, private notes or personal information. Secrets go in `.en
 
 ## Stack
 
-Python. The rest is decided when it is needed, and written here.
+- **Python**, run in a **Docker** container. Pass secrets at run time, never copy them into the image. Keep data in a mounted volume.
+- **feedparser** to read RSS feeds, **Pydantic** to validate data, and the SDK of a model provider (not chosen yet).
+
+The rest is decided when it is needed, and written here.
