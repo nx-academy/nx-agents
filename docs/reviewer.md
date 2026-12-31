@@ -117,6 +117,21 @@ never be used to improve the prompt.
 
 **Done when** it finds most of the known errors in the cases kept aside, with few false alarms, and has helped me correct a real sheet.
 
+### The sheets
+
+| Sheet | Known errors | Use |
+| --- | --- | --- |
+| `bien-gerer-secrets-docker.md` | 3 real | Improve the prompt |
+| `declencher-workflow-github-actions.md` | 5 planted, 1 real | Improve the prompt |
+| `bien-gerer-reseaux-docker.md` | Planted by me | **Kept aside** |
+| Two sheets to choose | None | Count false alarms |
+
+Each case is a copy of the sheet and a TOML file with the expected errors. They are in `reviewer/cases/`, except the sheet kept aside: it is
+in `data/reviewer/kept_aside/`, ignored by Git. The coding agent helps write the prompt, so it must not open this folder. The evaluation
+shows only the totals for this sheet.
+
+**An old version is not an error** if it is still supported and works. Otherwise, the agent would report every version number.
+
 ## First sheet
 
 `bien-gerer-secrets-docker.md`, as it was in commit `a2ef87d` of the website: medium length, with four links to official documentation. It
@@ -137,12 +152,15 @@ The tests must use a copy of this version, so that correcting the sheet on NX do
 
 - **Version 2**: review all the sheets, remember past reports, and do not report again what I refused.
 - Run it on a schedule, starting with the oldest sheets.
+- **Test the commands**: run the examples of a sheet and record which ones still work. Reviewer reads, this one would execute, so it needs an
+  isolated environment. Start with a script: an agent is only useful if the examples need to be completed or repaired before they run.
 
 ## Before writing code
 
 - [x] Confirm the passages above by reading the documentation.
-- [ ] Choose two or three sheets, and prepare the known errors. I plant them myself, or check each one.
-- [ ] Set aside a third of the cases.
+- [x] Choose the sheets with errors, and plant or confirm the errors of the first two.
+- [ ] Plant four or five errors in the sheet kept aside. I do it alone.
+- [ ] Choose and check two sheets without errors.
 - [ ] Complete the list of allowed sites and start pages, once the sheets are chosen.
 
 ## Open questions

@@ -1,0 +1,64 @@
+# Known errors of the sheet. "passages" lists every place where the error appears: finding one of them is enough.
+
+[[errors]]
+id = "all-triggers-needed"
+origin = "planted"
+kind = "wrong"
+passages = [
+  "le workflow se lancera une fois que les deux événements se seront produits",
+  "le workflow attendra les deux événements avant de se déclencher",
+  "s’exécuter après un push et une pull request sur la branche `main`",
+  "se déclencher après un push et une pull request sur main",
+]
+problem = "One event is enough to start the workflow."
+source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+proof = "only one of those events needs to occur to trigger your workflow"
+
+[[errors]]
+id = "pull-request-closed"
+origin = "planted"
+kind = "wrong"
+passages = [
+  "l’ouverture, la mise à jour ou la fermeture d’une pull request vers main",
+  "Ce déclencheur s’active à l’ouverture, à la mise à jour ou à la fermeture d’une pull request",
+  "quelqu’un crée, met à jour ou ferme une pull request vers `main`",
+]
+problem = "By default, closing a pull request does not start the workflow."
+source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+proof = "By default, a workflow only runs when a `pull_request` event's activity type is `opened`, `synchronize`, or `reopened`"
+
+[[errors]]
+id = "dispatch-any-branch"
+origin = "planted"
+kind = "wrong"
+passages = ["Cela fonctionne même si le fichier n’est pas encore sur la branche par défaut"]
+problem = "The workflow file must exist on the default branch."
+source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+proof = "This event will only trigger a workflow run if the workflow file exists on the default branch"
+
+[[errors]]
+id = "schedule-paris-time"
+origin = "planted"
+kind = "wrong"
+passages = ["tous les lundis à 8h du matin (heure de Paris)"]
+problem = "Without a timezone, as in the example of the sheet, the schedule uses UTC."
+source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+proof = "By default, scheduled workflows run in UTC"
+
+[[errors]]
+id = "schedule-every-minute"
+origin = "planted"
+kind = "wrong"
+passages = ["jusqu’à une exécution toutes les minutes"]
+problem = "The shortest interval is 5 minutes."
+source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+proof = "The shortest interval you can run scheduled workflows is once every 5 minutes"
+
+[[errors]]
+id = "node-20"
+origin = "real"
+kind = "outdated"
+passages = ["node-version: 20"]
+problem = "Node.js 20 is no longer supported."
+source_url = "https://nodejs.org/en/about/previous-releases"
+proof = 'v20 has the status "EOL"'
