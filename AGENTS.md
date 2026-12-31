@@ -33,6 +33,6 @@ Never commit API keys, private notes or personal information. Secrets go in `.en
 ## Stack
 
 - **Python**, run in a **Docker** container. Pass secrets at run time, never copy them into the image. Keep data in a mounted volume.
-- **feedparser** to read RSS feeds, **Pydantic** to validate data, and the SDK of a model provider (not chosen yet).
+- **feedparser** to read RSS feeds, **Pydantic** to validate data, and the **OpenAI SDK** to call models hosted by **Scaleway**.
 
 The rest is decided when it is needed, and written here.

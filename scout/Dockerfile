@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY feeds.toml collect.py ./
+COPY feeds.toml editorial_line.md *.py ./
 
 # Run as a regular user. It only needs to write to the data folder.
 RUN useradd --create-home scout && mkdir data && chown scout data

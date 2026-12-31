@@ -5,7 +5,7 @@ two formats on NX: the Feed (short news items with my commentary) and the Récap
 
 **Scout finds, sorts and summarises. I write the commentary.**
 
-Status: collecting articles to label. No model yet.
+Status: scoring labelled articles (see [how it works](scout-score.md)). No bulletin yet.
 
 ## Version 1: the sorter
 
@@ -70,5 +70,4 @@ Not planned. Real use will tell which ones are worth building.
 
 ## Open questions
 
-- Which model provider?
 - Where does the history live: a local SQLite file, or something else?
