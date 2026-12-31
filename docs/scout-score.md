@@ -60,15 +60,37 @@ On 66 articles (5 `must`, 24 `keep`, 37 `drop`):
 | deepseek-v4.1-flash | 4 topics | 4.3 | 1.5 | 0.78 |
 | mistral-small-3.2 | 4 topics | 5.0 | 1.2 | 0.84 |
 | mistral-small-3.2 | 5 topics | 5.0 | 0.7 | 0.87 |
+| mistral-small-3.2 | 5 topics, tech must be the main subject | 5.0 | 0.9 | 0.89 |
 
 The fifth topic, "useful finds", was added because all three models rejected two of my favourites: a tool and a list of courses. The error
 came from the editorial line, not from the models.
+
+## An experiment that failed: the final
+
+Many articles share the same score. The idea was to add a second step: show the best ones together, and ask the model to pick five.
+Comparing should be easier than scoring alone.
+
+Each model played 10 finals with its own finalists, each time in a different order. "Chance" means picking five finalists at random.
+
+| Model | Worth reading, of 5 | Chance | `must`, of 5 | Chance |
+| --- | --- | --- | --- | --- |
+| mistral-small-3.2 | 4.6 | 3.9 | 0.6 | 0.6 |
+| gpt-oss-120b | 3.8 | 4.0 | 0.3 | 0.8 |
+| deepseek-v4.1-flash | 4.2 | 4.2 | 0.6 | 0.8 |
+
+No model found my favourites better than chance, so the final was removed. [Plain rules](scout-bulletin.md) separate equal scores instead.
+
+Two things to remember:
+
+- **Position matters.** mistral-small-3.2 took 37 of its 50 picks from the first 12 articles of a list of 31. Only shuffling revealed it.
+- **Some models think before they answer, and this thinking counts in the token limit.** The first limit was too low, and cut 19 of the 20
+  finals played by the other two models.
 
 ## Limits
 
 - **These results are flattering.** The editorial line was written from the same articles, and the fifth topic was added to fix two of them.
   Only new articles will tell whether it works.
-- **Scores bunch together.** With the last version, 27 articles out of 66 score exactly 7. The model separates good from bad, but does not
+- **Scores bunch together.** With the first version of the fifth topic, 27 articles out of 66 score exactly 7. The model separates good from bad, but does not
   find the best among the good.
 - **Scores move a little.** Two identical runs gave different scores to a few articles, even with a temperature of 0.
 - **There are only 5 `must`.** Small differences between two models or two prompts mean nothing.

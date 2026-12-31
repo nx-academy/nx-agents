@@ -93,8 +93,8 @@ def to_article(entry: feedparser.FeedParserDict, source: str) -> Article:
     )
 
 
-def collect_feed(feed: Feed) -> list[Article]:
-    """Return the most recent articles of one feed."""
+def collect_feed(feed: Feed, limit: int | None) -> list[Article]:
+    """Return the articles of one feed, most recent first."""
     parsed = feedparser.parse(download(str(feed.url)))
     if not parsed.entries:
         raise ValueError("no article found, is it really a feed?")
@@ -109,7 +109,20 @@ def collect_feed(feed: Feed) -> list[Article]:
     # Feeds are not always sorted. Articles without a date go last.
     oldest = datetime.min.replace(tzinfo=UTC)
     articles.sort(key=lambda article: article.published or oldest, reverse=True)
-    return articles[:ARTICLES_PER_FEED]
+    return articles[:limit]
+
+
+def collect_feeds(feeds: list[Feed], limit_per_feed: int | None = None) -> list[Article]:
+    articles: list[Article] = []
+    for feed in feeds:
+        try:
+            found = collect_feed(feed, limit_per_feed)
+        except Exception as error:  # A broken feed must never stop the run.
+            log.warning("%s: feed skipped: %s", feed.name, error)
+            continue
+        log.info("%s: %d articles", feed.name, len(found))
+        articles.extend(found)
+    return articles
 
 
 def csv_safe(text: str) -> str:
@@ -153,15 +166,7 @@ def main() -> int:
         log.error("%s already exists. Rename or delete it first, it may contain your labels.", output_file)
         return 1
 
-    articles: list[Article] = []
-    for feed in feeds:
-        try:
-            found = collect_feed(feed)
-        except Exception as error:  # A broken feed must never stop the run.
-            log.warning("%s: feed skipped: %s", feed.name, error)
-            continue
-        log.info("%s: %d articles", feed.name, len(found))
-        articles.extend(found)
+    articles = collect_feeds(feeds, ARTICLES_PER_FEED)
 
     if not articles:
         log.error("No article collected.")

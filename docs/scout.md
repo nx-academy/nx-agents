@@ -5,7 +5,7 @@ two formats on NX: the Feed (short news items with my commentary) and the Récap
 
 **Scout finds, sorts and summarises. I write the commentary.**
 
-Status: scoring labelled articles (see [how it works](scout-score.md)). No bulletin yet.
+Status: version 1 works ([scoring](scout-score.md), [bulletin](scout-bulletin.md)). Next: use it for two weeks.
 
 ## Version 1: the sorter
 
@@ -70,4 +70,4 @@ Not planned. Real use will tell which ones are worth building.
 
 ## Open questions
 
-- Where does the history live: a local SQLite file, or something else?
+- Where will the history live once Scout runs on a schedule? For now, it is a local SQLite file.

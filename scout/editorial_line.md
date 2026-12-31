@@ -9,8 +9,9 @@ NX Academy is a free website about software engineering, in French. Its readers 
 1. **AI for developers**: what models can do, tools, working with agents.
 2. **Accessible cybersecurity**: understanding an attack or a protection without being a specialist.
 3. **General culture for developers**: web trends, the big picture, yearly reviews, respected people sharing their experience.
-4. **Tech, money and society**: the economic reality behind the hype, abuses and scandals, court decisions and regulation that affect tech.
-   It gives context: tech does not exist on its own.
+4. **Tech, money and society**: the economic reality behind the hype (such as startups in difficulty), abuses and scandals, court decisions and
+   regulation. It gives context: tech does not exist on its own. Tech must be the main subject: software, the internet, AI, or the companies
+   that build them. A general article about the economy, industry, politics or health does not count.
 5. **Useful finds**: a tool that improves daily work, or a course worth taking, recommended by someone trusted. A list of deals counts when it
    helps choose what to learn.
 
