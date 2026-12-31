@@ -40,8 +40,25 @@ The sheet is given at the start, so reading it does not need a tool.
 | `read_doc_page` | Read a page of an official documentation, from a list of allowed sites |
 | `report_issue` | Record one problem, with its proof |
 
-A search tool is missing on purpose. The model starts from the links in the "Ressources" section of the sheet, and from the links of the
-pages it reads. If this is not enough, the tests will show it, and a search tool can be added then.
+A search tool is missing on purpose. The model starts from:
+
+- the links in the "Ressources" section of the sheet,
+- one or two **start pages** for each allowed site, given with the goal,
+- the links of the pages it reads.
+
+The start pages fill a gap: a sheet does not always link to the page that proves an error. The sheet on Docker secrets uses `node:20`, but
+has no link to Node.js.
+
+| Site | Start page |
+| --- | --- |
+| Docker | `https://docs.docker.com/` |
+| Node.js | `https://nodejs.org/en/about/previous-releases` |
+| Vault | `https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE` |
+
+This list is a first draft, it will grow with the sheets. On a site where anyone can publish, such as GitHub, allow only the address of the
+project, never the whole site.
+
+If this is not enough, the tests will show it, and a search tool can be added then.
 
 ### What an issue contains
 
@@ -57,6 +74,10 @@ pages it reads. If this is not enough, the tests will show it, and a search tool
 If a check fails, the tool returns an error and the model can try again. **An issue without a proof is not reported.**
 
 These checks prove that the quotes are real. They do not prove that the reasoning is right: that is still my job.
+
+**Official pages can seem to contradict each other.** About secrets, the Compose page describes a file mounted from the computer, while a
+Compose example on the Swarm page says that secrets "are managed in memory". An agent that reads only the second page can defend a false
+claim with a real quote.
 
 ### The limits
 
@@ -98,11 +119,19 @@ never be used to improve the prompt.
 
 ## First sheet
 
-`bien-gerer-secrets-docker.md`: medium length, with four links to official documentation. Two passages look like possible real errors. They
-must be **confirmed by hand** before they become test cases:
+`bien-gerer-secrets-docker.md`, as it was in commit `a2ef87d` of the website: medium length, with four links to official documentation. It
+contains three real errors, confirmed on 31 December 2026. They are the first test cases:
 
-- `FROM node:20`: is Node.js 20 still supported?
-- "Ce montage vit en mémoire", about Docker secrets: is it also true with Compose, or only with Swarm?
+| Passage of the sheet | Kind | What is wrong | Proof |
+| --- | --- | --- | --- |
+| `FROM node:20` | `outdated` | Node.js 20 is no longer supported | [Node.js releases](https://nodejs.org/en/about/previous-releases): v20 has the status "EOL" |
+| "HashiCorp Vault, la référence open source" | `wrong` | Since version 1.15, Vault uses the Business Source License, which is not open source | [Vault license](https://github.com/hashicorp/vault/blob/main/LICENSE): "Business Source License 1.1" |
+| "Ce montage vit en mémoire" | `wrong` | True with Swarm, false with the Compose example of the sheet | [Secrets in Compose](https://docs.docker.com/compose/how-tos/use-secrets/): "Compose delivers each secret by bind-mounting a single file into the container" |
+
+The third one was also tested in a container: the secret is the file of the computer, mounted read-only. `docker inspect` shows this mount
+and the path of the file, but not the value of the secret.
+
+The tests must use a copy of this version, so that correcting the sheet on NX does not remove the test cases.
 
 ## Later
 
@@ -111,10 +140,10 @@ must be **confirmed by hand** before they become test cases:
 
 ## Before writing code
 
-- [ ] Confirm the two passages above by reading the documentation.
+- [x] Confirm the passages above by reading the documentation.
 - [ ] Choose two or three sheets, and prepare the known errors. I plant them myself, or check each one.
 - [ ] Set aside a third of the cases.
-- [ ] List the allowed documentation sites.
+- [ ] Complete the list of allowed sites and start pages, once the sheets are chosen.
 
 ## Open questions
 
