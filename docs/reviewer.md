@@ -53,6 +53,9 @@ has no link to Node.js.
 | --- | --- |
 | Docker | `https://docs.docker.com/` |
 | Node.js | `https://nodejs.org/en/about/previous-releases` |
+| GitHub Actions | `https://docs.github.com/en/actions` |
+| JavaScript | `https://developer.mozilla.org/en-US/docs/Web/JavaScript` |
+| PostgreSQL image | `https://raw.githubusercontent.com/docker-library/docs/master/postgres/README.md` |
 | Vault | `https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE` |
 
 This list is a first draft, it will grow with the sheets. On a site where anyone can publish, such as GitHub, allow only the address of the
@@ -123,12 +126,17 @@ never be used to improve the prompt.
 | --- | --- | --- |
 | `bien-gerer-secrets-docker.md` | 3 real | Improve the prompt |
 | `declencher-workflow-github-actions.md` | 5 planted, 1 real | Improve the prompt |
-| `bien-gerer-reseaux-docker.md` | Planted by me | **Kept aside** |
-| Two sheets to choose | None | Count false alarms |
+| `bien-utiliser-volumes-docker.md` | 3 real | Improve the prompt |
+| `les-retours-de-fonction-en-javascript.md` | None | Improve the prompt (false alarms) |
+| `bien-gerer-reseaux-docker.md` | 4, prepared by me | **Kept aside** |
+| `gerer-secrets-github-actions.md` | None | **Kept aside** (false alarms) |
 
-Each case is a copy of the sheet and a TOML file with the expected errors. They are in `reviewer/cases/`, except the sheet kept aside: it is
-in `data/reviewer/kept_aside/`, ignored by Git. The coding agent helps write the prompt, so it must not open this folder. The evaluation
-shows only the totals for this sheet.
+Each case is a copy of the sheet and a TOML file with the expected errors, in `reviewer/cases/`. The sheet on Docker networks is in
+`data/reviewer/kept_aside/`, ignored by Git. The coding agent helps write the prompt, so it must not open this folder. The evaluation shows
+only the totals for the two sheets kept aside.
+
+One error of the sheet on volumes was found by running the example, and no official page saying it was found. Reviewer may not be able to
+prove it, so it is counted separately.
 
 **An old version is not an error** if it is still supported and works. Otherwise, the agent would report every version number.
 
@@ -159,9 +167,11 @@ The tests must use a copy of this version, so that correcting the sheet on NX do
 
 - [x] Confirm the passages above by reading the documentation.
 - [x] Choose the sheets with errors, and plant or confirm the errors of the first two.
-- [ ] Plant four or five errors in the sheet kept aside. I do it alone.
-- [ ] Choose and check two sheets without errors.
-- [ ] Complete the list of allowed sites and start pages, once the sheets are chosen.
+- [x] Plant errors in the sheet kept aside. I do it alone.
+- [ ] Complete its TOML file: an `id` and a proof for each error.
+- [x] Choose two sheets without known errors.
+- [x] Correct the doubtful passages of these two sheets, in the test copies.
+- [x] Complete the list of allowed sites and start pages.
 
 ## Open questions
 

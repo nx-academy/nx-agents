@@ -1,0 +1,33 @@
+# Known errors of the sheet. "passages" lists every place where the error appears: finding one of them is enough.
+
+[[errors]]
+id = "postgres-volume-path"
+origin = "real"
+kind = "outdated"
+passages = [
+  "- pg_data:/var/lib/postgresql/data",
+  "`/var/lib/postgresql/data` est le chemin dans le conteneur où PostgreSQL stocke ses données",
+]
+problem = "Since PostgreSQL 18, the volume must be mounted at /var/lib/postgresql. With the current image, the example stops at startup."
+source_url = "https://raw.githubusercontent.com/docker-library/docs/master/postgres/README.md"
+proof = "The defined `VOLUME` was changed in 18 and above to `/var/lib/postgresql`"
+
+[[errors]]
+id = "data-lost-on-restart"
+origin = "real"
+kind = "wrong"
+passages = ["vous le redémarrez et tout a disparu"]
+problem = "The data survives a restart. It is lost when the container is deleted."
+source_url = "https://docs.docker.com/engine/storage/"
+proof = "Data written to the container layer doesn't persist when the container is destroyed"
+
+# Found by running the example. No official page saying it was found, so Reviewer may not be able to prove it: count it separately.
+[[errors]]
+id = "undeclared-volume"
+origin = "real"
+kind = "wrong"
+provable = false
+passages = ["si on l’omet, Docker le crée quand même automatiquement"]
+problem = "Compose refuses a named volume that is missing from the top-level volumes key."
+source_url = ""
+proof = 'Output of "docker compose config": service "db" refers to undefined volume pg_data: invalid compose project'
