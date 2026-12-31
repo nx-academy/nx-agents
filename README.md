@@ -9,6 +9,7 @@ I build them to learn how agents work, and to solve real problems on NX.
 | Agent | What it does | Status |
 | --- | --- | --- |
 | [Scout](docs/scout.md) | Reads RSS feeds and picks the few articles worth my time | Version 1 in use |
+| [Reviewer](docs/reviewer.md) | Checks the technical sheets of NX against the official documentation | Design |
 
 ## Related repositories
 
@@ -23,4 +24,4 @@ cd nx-agents
 claude
 ```
 
-Claude reads [AGENTS.md](AGENTS.md) at startup. To begin, ask: *"Read docs/scout.md and help me start version 1."*
+Claude reads [AGENTS.md](AGENTS.md) at startup. To begin, ask: *"Read docs/reviewer.md and help me start version 1."*

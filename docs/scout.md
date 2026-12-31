@@ -25,6 +25,26 @@ A pipeline with a model inside, not an agent yet.
 
 What I learn: model calls, structured outputs, evaluation.
 
+### The two weeks of use
+
+Version 1 was finished on 31 December 2026. Until mid-January 2027:
+
+1. Start Docker Desktop, then run a bulletin every two or three days ([command](scout-bulletin.md)).
+2. After each one, write a few words in `data/retours.md` (ignored by Git): the articles I would not have kept and why, and the good articles
+   seen elsewhere that Scout missed.
+3. Do not change the editorial line after each bulletin. Several examples of the same problem make a better correction.
+
+Then, to review them, ask in a new conversation: *"Read docs/scout.md and data/retours.md, and help me review the first bulletins."*
+
+What to look at:
+
+- How many articles of each bulletin were worth reading. This is the real result: these articles were never used to write the rules.
+- Whether one feed brings almost nothing. Le Monde and Courrier International contain many unrelated articles.
+- Whether the "small dose" flag is right. It is known to miss some articles.
+- Scores of 7 that look wrong. `data/history.db` keeps the score and the reason of every article, selected or not.
+
+Next step after this review: correct version 1 if needed, then start version 2.
+
 ## Version 2: the investigator
 
 The first real agent: the model decides which tool to call, and when to stop. The loop is written by hand, without a framework.
@@ -57,7 +77,9 @@ What I learn: human in the loop, personalisation.
 
 Not planned. Real use will tell which ones are worth building.
 
-- **Scheduled runs**, once a week. GitHub Actions runners are wiped after each run, so the history will need to live elsewhere.
+- **Scheduled runs**, every two or three days. Scout starts, works and stops, so it needs a job, not a container that waits for requests: Scaleway
+  Serverless Jobs or GitHub Actions. Both lose their files after each run, so the history must live elsewhere (object storage, for example), and
+  the bulletin must be sent to me. Compare the prices when choosing.
 - **Source discovery**: suggest new feeds, follow a topic over several days.
 - **Several specialised agents**: only if they measurably beat a single one.
 

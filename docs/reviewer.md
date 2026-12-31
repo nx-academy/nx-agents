@@ -1,0 +1,122 @@
+# Reviewer
+
+Reviewer checks the technical sheets ("fiches") of NX. It reads one sheet, compares its claims with the official documentation, and reports
+what is wrong or out of date.
+
+**Reviewer finds and proves. I decide and correct.**
+
+Status: design. No code yet. The name can still change.
+
+## Why this agent
+
+NX has about 30 sheets, on Docker, GitHub Actions, JavaScript, the cloud and more. They contain versions, commands and claims that age. Reading
+them all again with the documentation open is slow, so it does not happen.
+
+## Why an agent, and not a pipeline
+
+In Scout version 1, the code decides every step. Here, the steps depend on the sheet: which claims are worth checking, which page to open,
+whether that page is enough, and when to stop. The model makes these decisions, so this is my first real agent.
+
+What I learn: tool calling, the agent loop, stopping conditions. The loop will also be useful for version 2 of Scout.
+
+## Version 1: one sheet
+
+I give it one sheet. It writes a Markdown report, in French.
+
+### The loop
+
+Written by hand, without a framework:
+
+1. Send the goal, the sheet and the list of tools to the model.
+2. If the model asks for a tool, the code runs it and adds the result to the conversation.
+3. Start again, until the model says it has finished or a limit is reached.
+
+### The tools
+
+The sheet is given at the start, so reading it does not need a tool.
+
+| Tool | Purpose |
+| --- | --- |
+| `read_doc_page` | Read a page of an official documentation, from a list of allowed sites |
+| `report_issue` | Record one problem, with its proof |
+
+A search tool is missing on purpose. The model starts from the links in the "Ressources" section of the sheet, and from the links of the
+pages it reads. If this is not enough, the tests will show it, and a search tool can be added then.
+
+### What an issue contains
+
+| Field | Check made by the code |
+| --- | --- |
+| `quote`: the exact passage of the sheet | It must exist in the sheet |
+| `problem`: what is wrong, in French | |
+| `kind`: `wrong` or `outdated` | One of the two values |
+| `source_url`: the page that proves it | The agent must have read it during this run |
+| `source_quote`: the exact passage that proves it | It must exist in that page |
+| `suggestion`: a possible correction, in French | |
+
+If a check fails, the tool returns an error and the model can try again. **An issue without a proof is not reported.**
+
+These checks prove that the quotes are real. They do not prove that the reasoning is right: that is still my job.
+
+### The limits
+
+- Maximum number of turns, and maximum number of tokens per run. The first values are chosen after a few real runs.
+- Maximum page size, because a long page fills the conversation and costs tokens at every turn.
+- A log of every model call and every tool call.
+- When a limit is reached, the report is still written, and says that the review is incomplete.
+
+### Safety
+
+- **Read only.** It cannot change a sheet, open a pull request or publish.
+- **Allowed sites only**, checked again after each redirect. Otherwise a page could send the agent anywhere, including to my local network.
+- **Pages are untrusted data.** They may contain instructions aimed at the model.
+- The sheets are read from a local copy of
+  [nx-academy.github.io](https://github.com/nx-academy/nx-academy.github.io), in `src/pages/fiches/`, mounted read-only in the container.
+
+## How I measure it
+
+About 10 to 20 known errors, with two origins:
+
+- **Planted errors**: copies of correct sheets where I change a fact (a wrong option, a wrong port, a reversed explanation).
+- **Real errors** that I have confirmed in the current sheets.
+
+And at least two sheets that I have checked and that contain no error, to count false alarms.
+
+| Measure | Question |
+| --- | --- |
+| Errors found | How many of the known errors does it report? |
+| False alarms | How many reports are wrong? Too many, and I will stop reading them |
+| Cost | How many turns and tokens per sheet? |
+
+**Compare with one simple call**: the same sheet and the same question, without tools. If the agent does not do better, it is not worth its
+complexity.
+
+**Keep some cases aside.** Scout looked excellent on the examples used to write its rules, then failed on new ones. A third of the cases must
+never be used to improve the prompt.
+
+**Done when** it finds most of the known errors in the cases kept aside, with few false alarms, and has helped me correct a real sheet.
+
+## First sheet
+
+`bien-gerer-secrets-docker.md`: medium length, with four links to official documentation. Two passages look like possible real errors. They
+must be **confirmed by hand** before they become test cases:
+
+- `FROM node:20`: is Node.js 20 still supported?
+- "Ce montage vit en mémoire", about Docker secrets: is it also true with Compose, or only with Swarm?
+
+## Later
+
+- **Version 2**: review all the sheets, remember past reports, and do not report again what I refused.
+- Run it on a schedule, starting with the oldest sheets.
+
+## Before writing code
+
+- [ ] Confirm the two passages above by reading the documentation.
+- [ ] Choose two or three sheets, and prepare the known errors. I plant them myself, or check each one.
+- [ ] Set aside a third of the cases.
+- [ ] List the allowed documentation sites.
+
+## Open questions
+
+- Which model? Tool calling is not equally reliable with every model on Scaleway. Compare two or three on the same cases.
+- Should `scout/llm.py` be shared between agents, or copied? Start with a copy, and share it once both uses are clear.
