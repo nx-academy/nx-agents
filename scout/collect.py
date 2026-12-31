@@ -1,5 +1,6 @@
 """Collect recent articles from the feeds into a CSV file to label by hand. No model involved."""
 
+import argparse
 import calendar
 import csv
 import logging
@@ -15,7 +16,7 @@ from pydantic import BaseModel, HttpUrl, ValidationError
 
 APP_DIR = Path(__file__).parent
 FEEDS_FILE = APP_DIR / "feeds.toml"
-OUTPUT_FILE = APP_DIR / "data" / "to_label.csv"
+DATA_DIR = APP_DIR / "data"
 
 ARTICLES_PER_FEED = 6
 SUMMARY_MAX_CHARS = 600
@@ -128,15 +129,32 @@ def write_csv(articles: list[Article], path: Path) -> None:
             writer.writerow(["", "", *(csv_safe(cell) for cell in row)])
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default="to_label.csv", help="name of the file to create in the data folder")
+    parser.add_argument("--only", nargs="+", metavar="FEED", help="collect only these feeds, by name")
+    return parser.parse_args()
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args = parse_args()
+    output_file = DATA_DIR / args.output
 
-    if OUTPUT_FILE.exists():
-        log.error("%s already exists. Rename or delete it first, it may contain your labels.", OUTPUT_FILE)
+    feeds = load_feeds(FEEDS_FILE)
+    if args.only:
+        unknown = set(args.only) - {feed.name for feed in feeds}
+        if unknown:
+            log.error("Unknown feeds: %s", ", ".join(sorted(unknown)))
+            return 1
+        feeds = [feed for feed in feeds if feed.name in args.only]
+
+    if output_file.exists():
+        log.error("%s already exists. Rename or delete it first, it may contain your labels.", output_file)
         return 1
 
     articles: list[Article] = []
-    for feed in load_feeds(FEEDS_FILE):
+    for feed in feeds:
         try:
             found = collect_feed(feed)
         except Exception as error:  # A broken feed must never stop the run.
@@ -149,8 +167,8 @@ def main() -> int:
         log.error("No article collected.")
         return 1
 
-    write_csv(articles, OUTPUT_FILE)
-    log.info("%d articles written to %s", len(articles), OUTPUT_FILE)
+    write_csv(articles, output_file)
+    log.info("%d articles written to %s", len(articles), output_file)
     return 0
 
 

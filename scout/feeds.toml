@@ -31,3 +31,15 @@ url = "https://www.docker.com/blog/feed/"
 [[feeds]]
 name = "Kubernetes Blog"
 url = "https://kubernetes.io/feed.xml"
+
+[[feeds]]
+name = "FrenchWeb"
+url = "https://www.frenchweb.fr/feed"
+
+[[feeds]]
+name = "Le Monde Entreprises"
+url = "https://www.lemonde.fr/entreprises/rss_full.xml"
+
+[[feeds]]
+name = "Courrier International Économie"
+url = "https://www.courrierinternational.com/feed/rubrique/economie/rss.xml"

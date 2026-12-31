@@ -5,7 +5,7 @@ The first brick of [Scout](scout.md). It reads the feeds and writes a CSV file, 
 ## Why start without a model
 
 Scout will choose articles for me. To know whether it chooses well, I need the right answers first: a set of real articles, each marked
-"keep" or "drop" by me. This script produces that set.
+"must", "keep" or "drop" by me. This script produces that set.
 
 It also gives the base of version 1: reading the feeds is the same work, with or without a model.
 
@@ -20,8 +20,14 @@ docker run --rm -v "${PWD}/data:/app/data" nx-scout
 
 The result is `data/to_label.csv`. Fill in two columns:
 
-- `label`: `keep` or `drop`
+- `label`: `must` (I really want it), `keep` (worth reading) or `drop`
 - `reason`: a few words. The reasons will help write the editorial line, then the prompt.
+
+To label only some feeds, in a separate file:
+
+```powershell
+docker run --rm -v "${PWD}/data:/app/data" nx-scout python collect.py --output to_label_business.csv --only "FrenchWeb" "Le Monde Entreprises"
+```
 
 After a change to `feeds.toml` or to the code, build the image again: both are copied into it.
 

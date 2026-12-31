@@ -15,9 +15,11 @@ A pipeline with a model inside, not an agent yet.
 2. Drop the links already seen.
 3. Ask the model to score each remaining article against the editorial line, with a structured output. It only sees what the feed provides:
    the title and the summary, sometimes the full text.
-4. Write the five best to a Markdown file, in French: title, link, summary, and the reason it was picked.
+4. Apply the limit on widely covered or anxiety-driven news: at most 1 out of the last 10 selected articles. The model flags these articles,
+   the code counts them.
+5. Write the five best to a Markdown file, in French: title, link, summary, and the reason it was picked.
 
-**How I measure it**: on my labelled articles, how many of its five picks I would have kept, and which good articles it missed.
+**How I measure it**: on my labelled articles, how many of its five picks I would have kept, and how many of my "must" articles it found.
 
 **Done when** I have used it for two weeks, and its choices have been compared with my own labels.
 
@@ -63,8 +65,8 @@ Not planned. Real use will tell which ones are worth building.
 
 - [x] List 5 to 10 feeds (see `scout/feeds.toml`).
 - [x] Write the script that collects their articles into a file to label (see [how it works](scout-collect.md)). No model involved.
-- [ ] Write the editorial line: three topics I want, three I refuse. No anxiety-driven news that everyone already covers.
-- [ ] Label 30 to 50 articles by hand, "keep" or "drop".
+- [x] Write the editorial line (see `scout/editorial_line.md`).
+- [x] Label 30 to 50 articles by hand: "must", "keep" or "drop".
 
 ## Open questions
 
