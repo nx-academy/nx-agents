@@ -44,6 +44,7 @@ class Trial:
     causes: dict[str, str]  # Why each missed error was missed, by id.
     refused: int
     repeated: int
+    cut: int
 
 
 def trial_path(folder: Path, sheet: str, model: str, number: int) -> Path:
@@ -98,6 +99,7 @@ def score_trial(events: list[dict]) -> Trial:
         causes={error.id: explain_missed(error, sheet, reader, events) for error in score.missed},
         refused=len(refused_reports(events)),
         repeated=sum(event["type"] == "tool" and event["result"].startswith("Error: you already received") for event in events),
+        cut=sum(event.get("finish_reason") == "length" for event in events),
     )
 
 
@@ -114,7 +116,8 @@ def summarise(trials: list[Trial]) -> str:
         f"  duplicates: {sum(len(trial.score.duplicates) for trial in trials)}",
         f"  average: {sum(trial.review.turns for trial in trials) / count:.1f} turns, "
         f"{sum(trial.review.tokens for trial in trials) / count:,.0f} tokens",
-        f"  refused issues: {sum(trial.refused for trial in trials)}, parts asked twice: {sum(trial.repeated for trial in trials)}",
+        f"  refused issues: {sum(trial.refused for trial in trials)}, parts asked twice: {sum(trial.repeated for trial in trials)}, "
+        f"cut answers: {sum(trial.cut for trial in trials)}",
     ]
     for sheet in sorted({trial.sheet for trial in trials}):
         of_sheet = [trial for trial in trials if trial.sheet == sheet]

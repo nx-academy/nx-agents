@@ -19,7 +19,7 @@ REPORT = ("report_issue", json.dumps({
 
 
 class FakeModel:
-    """Plays the given turns in order: a text, or a list of tool calls. Repeats the last one."""
+    """Plays the given turns in order: a text, a list of tool calls, or None for a cut answer. Repeats the last one."""
 
     def __init__(self, *turns):
         self.turns = list(turns)
@@ -29,11 +29,12 @@ class FakeModel:
     def create(self, messages, **_):
         self.requests.append(list(messages))
         turn = self.turns.pop(0) if len(self.turns) > 1 else self.turns[0]
-        calls = None if isinstance(turn, str) else [
+        calls = None if turn is None or isinstance(turn, str) else [
             Fake(id=f"call-{i}", function=Fake(name=name, arguments=arguments)) for i, (name, arguments) in enumerate(turn)
         ]
         message = Fake(content=turn if isinstance(turn, str) else None, tool_calls=calls)
-        return Fake(choices=[Fake(message=message, finish_reason="stop")], usage=Fake(prompt_tokens=100, completion_tokens=10))
+        finish_reason = "length" if turn is None else "stop"
+        return Fake(choices=[Fake(message=message, finish_reason=finish_reason)], usage=Fake(prompt_tokens=100, completion_tokens=10))
 
 
 class LoopTest(unittest.TestCase):
@@ -66,6 +67,27 @@ class LoopTest(unittest.TestCase):
             review = self.run_agent([READ])
         self.assertFalse(review.complete)
         self.assertEqual(review.turns, 2)
+
+    def test_read_budget(self):
+        with patch.object(agent, "MAX_READS", 2):
+            review = self.run_agent([READ], [READ, READ], [REPORT], "Terminé.")
+        self.assertTrue(review.complete)
+        self.assertEqual(len(review.issues), 1)
+        results = [message["content"] for message in self.model.requests[-1] if message["role"] == "tool"]
+        self.assertTrue(results[0].endswith("Reads left: 1."))
+        self.assertTrue(results[1].endswith(agent.NO_READS_LEFT))
+        self.assertTrue(results[2].startswith("Error: page not opened."))
+
+    def test_one_cut_answer_gets_a_second_chance(self):
+        review = self.run_agent([READ], None, [REPORT], "Terminé.")
+        self.assertTrue(review.complete)
+        self.assertEqual((review.turns, len(review.issues)), (4, 1))
+        self.assertEqual(self.model.requests[2][-1], {"role": "user", "content": agent.CUT_ANSWER})
+
+    def test_two_cut_answers_stop_the_review(self):
+        review = self.run_agent([READ], None, [REPORT], None)
+        self.assertFalse(review.complete)
+        self.assertEqual((review.turns, len(review.issues)), (4, 1))
 
     def test_bad_calls_do_not_stop_the_loop(self):
         bad = [("delete_all", "{}"), ("read_doc_page", "{oops"), ("read_doc_page", "[]"), ("report_issue", "3")]

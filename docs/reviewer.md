@@ -127,7 +127,7 @@ never be used to improve the prompt.
 | `bien-gerer-secrets-docker.md` | 3 real | Improve the prompt |
 | `declencher-workflow-github-actions.md` | 5 planted, 1 real | Improve the prompt |
 | `bien-utiliser-volumes-docker.md` | 3 real | Improve the prompt |
-| `les-retours-de-fonction-en-javascript.md` | None | Improve the prompt (false alarms) |
+| `les-retours-de-fonction-en-javascript.md` | 1 real, found by Reviewer | Improve the prompt (false alarms) |
 | `bien-gerer-reseaux-docker.md` | 4, prepared by me | **Kept aside** |
 | `gerer-secrets-github-actions.md` | None | **Kept aside** (false alarms) |
 

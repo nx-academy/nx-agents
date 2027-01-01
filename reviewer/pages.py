@@ -130,6 +130,7 @@ class DocReader:
         self.opener = urllib.request.build_opener(CheckedRedirects(sites))
         self.pages: dict[str, tuple[str, list[str]]] = {}
         self.given: set[tuple[str, int]] = set()
+        self.reads = 0  # Counted by the loop, which sets the limit.
 
     def read_doc_page(self, url: str, part: int = 1) -> str:
         """The tool itself. It never raises: the model reads the error and can try something else."""

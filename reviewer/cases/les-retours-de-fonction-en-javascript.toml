@@ -1,4 +1,11 @@
-# The doubtful passage of the original sheet was corrected in this copy.
-# No known error: every issue reported on this sheet is a false alarm, unless I confirm it.
+# Known errors of the sheet. "passages" lists every place where the error appears: finding one of them is enough.
+# This sheet was first chosen because it had no known error. Reviewer found this one, and I confirmed it on 1 January 2027.
 
-errors = []
+[[errors]]
+id = "parameters-or-arguments"
+origin = "real"
+kind = "wrong"
+passages = ["`a` et `b` sont selon la situation les arguments ou les paramètres de la fonction"]
+problem = "In the definition of a function, a and b are parameters. The arguments are the values given in the call."
+source_url = "https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Functions"
+proof = "la variable nb est appelée le paramètre de la fonction : elle est déclarée dans la liste entre parenthèses de la définition de la fonction"

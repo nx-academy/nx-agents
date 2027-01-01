@@ -73,9 +73,10 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(request["tools"][1]["parameters"], TOOLS[1]["function"]["parameters"])
 
     def test_cut_answer(self):
-        review = self.review(response(status="incomplete", reason="max_output_tokens"))
+        cut = response(status="incomplete", reason="max_output_tokens")
+        review = self.review(cut, cut)
         self.assertFalse(review.complete)
-        self.assertEqual(review.end, "réponse du modèle coupée")
+        self.assertEqual(review.end, "réponse du modèle coupée deux fois")
 
     def test_other_failures_are_not_a_finished_review(self):
         for bad in (response(status="failed"), response(status="incomplete", reason="content_filter")):
