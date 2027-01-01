@@ -34,7 +34,7 @@ kind = "wrong"
 passages = ["Cela fonctionne même si le fichier n’est pas encore sur la branche par défaut"]
 problem = "The workflow file must exist on the default branch."
 source_url = "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
-proof = "This event will only trigger a workflow run if the workflow file exists on the default branch"
+proof = 'the "Run workflow" button will be present if the workflow file exists on the default branch'
 
 [[errors]]
 id = "schedule-paris-time"

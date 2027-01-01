@@ -1,11 +1,13 @@
-"""Tests of the scoring, without model or network. Run with: python -m unittest"""
+"""Tests of the evaluation, without model or network. Run with: python -m unittest"""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from evaluate import KnownError, load_case, score_issues
+from evaluate import KnownError, explain_missed, load_case, score_issues
 from issues import Issue
+from pages import MAX_PART_CHARS, DocReader
 
 SHEET = """\
 Le port par défaut est **81**, comme indiqué plus haut.
@@ -54,6 +56,55 @@ class ScoreTest(unittest.TestCase):
         both = "Un redémarrage efface les données. Le port 81 est donc ouvert."
         self.assertEqual(self.score(both), (["port"], [], 0, ["restart"]))
         self.assertEqual(self.score("Le port par défaut est 81", both), (["port", "restart"], [], 0, []))
+
+
+class ExplainMissedTest(unittest.TestCase):
+    URL = "https://docs.example.com/port"
+    PROOF = "The default port is `80`."
+    LONG_PAGE = "x" * MAX_PART_CHARS + "\nThe default port is 80."  # The proof is in part 2.
+
+    def explain(self, pages: dict[str, str], *read: tuple[str, int], report: dict | str | None = None, **changes) -> str:
+        reader = DocReader([])
+        reader.pages = {url: (text, []) for url, text in pages.items()}
+        for url, part in read:
+            reader.read_doc_page(url, part)
+        events = [{"type": "model"}]
+        if report is not None:
+            arguments = report if isinstance(report, str) else json.dumps(report)
+            events.append({"type": "tool", "name": "report_issue", "arguments": arguments, "result": "Error: issue not recorded."})
+        error = PORT.model_copy(update={"source_url": self.URL, "proof": self.PROOF, **changes})
+        return explain_missed(error, SHEET, reader, events)
+
+    def test_page_not_opened(self):
+        self.assertEqual(self.explain({}), "page not opened")
+
+    def test_part_not_read(self):
+        self.assertEqual(self.explain({self.URL: self.LONG_PAGE}, (self.URL, 1)), "part not read")
+
+    def test_proof_read(self):
+        self.assertEqual(self.explain({self.URL: self.LONG_PAGE}, (self.URL, 1), (self.URL, 2)), "proof read")
+
+    def test_proof_read_on_another_page(self):
+        other = "https://docs.example.com/other"
+        self.assertEqual(self.explain({other: "The default port is 80."}, (other, 1)), "proof read")
+
+    def test_proof_changed(self):
+        self.assertEqual(self.explain({self.URL: "The default port is 90."}, (self.URL, 1)), "proof changed")
+
+    def test_report_refused(self):
+        good_quote = {"quote": "Le port par défaut est 81", "source_quote": "an invented proof"}
+        good_proof = {"quote": "an invented passage", "source_quote": "The default port is 80."}
+        for report in (good_quote, good_proof):
+            with self.subTest(report):
+                self.assertEqual(self.explain({}, report=report), "report refused")
+
+    def test_refused_report_about_something_else(self):
+        for report in ({"quote": "L'image s'appelle demo", "source_quote": ""}, {"quote": 3}, {}, "[]", "{oops"):
+            with self.subTest(report):
+                self.assertEqual(self.explain({}, report=report), "page not opened")
+
+    def test_not_provable(self):
+        self.assertEqual(self.explain({}, provable=False), "not provable")
 
 
 class LoadCaseTest(unittest.TestCase):

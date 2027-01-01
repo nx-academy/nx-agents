@@ -1,5 +1,6 @@
-"""Measure Reviewer on the sheets whose errors are known. For now: compare the issues of one review with the known errors."""
+"""Measure Reviewer on the sheets whose errors are known. For now: score one review, and explain each missed error."""
 
+import json
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,6 +9,19 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from issues import Issue, normalise
+from pages import DocReader, split_text
+
+MIN_QUOTE_CHARS = 10  # As in report_issue: a shorter quote exists everywhere.
+
+# Why an error was missed, and where to look first.
+Cause = Literal[
+    "not provable",  # No official page is known to prove it: nothing to explain.
+    "report refused",  # The agent saw it, but report_issue refused: look at the checks and their messages.
+    "proof read",  # The proof was in the conversation: look at the prompt or the model.
+    "part not read",  # The page was opened, but not the right part: look at the outline of long pages.
+    "proof changed",  # The page was opened, but no longer contains the proof: correct the test case.
+    "page not opened",  # Look at the choice of the claims, the start pages and the links.
+]
 
 
 class KnownError(BaseModel):
@@ -82,3 +96,49 @@ def score_issues(issues: list[Issue], errors: list[KnownError], sheet: str) -> S
         else:
             score.to_read.append(issue)
     return score
+
+
+def refused_reports(events: list[dict]) -> list[dict]:
+    """The arguments of the report_issue calls that were refused, from the log of the run."""
+    refused = []
+    for event in events:
+        if event["type"] == "tool" and event["name"] == "report_issue" and event["result"].startswith("Error"):
+            try:
+                arguments = json.loads(event["arguments"])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(arguments, dict):
+                refused.append(arguments)
+    return refused
+
+
+def is_about(report: dict, error: KnownError, sheet: str) -> bool:
+    """True if a refused report shows the passage of the error, or its proof. One of its two quotes is probably not exact."""
+    quote, source_quote = (normalise(str(report.get(key, ""))) for key in ("quote", "source_quote"))
+    proof = normalise(error.proof)
+    if len(quote) >= MIN_QUOTE_CHARS and overlaps(quote, error, sheet):
+        return True
+    return len(source_quote) >= MIN_QUOTE_CHARS and (source_quote in proof or proof in source_quote)
+
+
+def text_given(reader: DocReader, url: str) -> str:
+    """Only the parts of a page that the agent received. The reader remembers the whole page."""
+    parts = split_text(reader.pages[url][0])
+    return "".join(part for number, part in enumerate(parts, 1) if (url, number) in reader.given)
+
+
+def explain_missed(error: KnownError, sheet: str, reader: DocReader, events: list[dict]) -> Cause:
+    """Find where the agent stopped on the way to this error. "reader" and "events" come from the same run."""
+    if not error.provable:
+        return "not provable"
+    if any(is_about(report, error, sheet) for report in refused_reports(events)):
+        return "report refused"
+    # Look in every page, not only in source_url: another page can contain the same proof.
+    proof = normalise(error.proof)
+    if any(proof in normalise(text_given(reader, url)) for url in reader.pages):
+        return "proof read"
+    if any(proof in normalise(text) for text, _ in reader.pages.values()):
+        return "part not read"
+    if reader.text_of(error.source_url) is not None:
+        return "proof changed"
+    return "page not opened"
