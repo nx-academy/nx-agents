@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)). Next: the loop. The name can still change.
+Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)) and [the loop](reviewer-loop.md) runs. Next: measure it on every case. The name can still change.
 
 ## Why this agent
 
@@ -148,7 +148,7 @@ contains three real errors, confirmed on 31 December 2026. They are the first te
 | Passage of the sheet | Kind | What is wrong | Proof |
 | --- | --- | --- | --- |
 | `FROM node:20` | `outdated` | Node.js 20 is no longer supported | [Node.js releases](https://nodejs.org/en/about/previous-releases): v20 has the status "EOL" |
-| "HashiCorp Vault, la référence open source" | `wrong` | Since version 1.15, Vault uses the Business Source License, which is not open source | [Vault license](https://github.com/hashicorp/vault/blob/main/LICENSE): "Business Source License 1.1" |
+| "HashiCorp Vault, la référence open source" | `outdated` | Since version 1.15, Vault uses the Business Source License, which is not open source | [Vault license](https://github.com/hashicorp/vault/blob/main/LICENSE): "Business Source License 1.1" |
 | "Ce montage vit en mémoire" | `wrong` | True with Swarm, false with the Compose example of the sheet | [Secrets in Compose](https://docs.docker.com/compose/how-tos/use-secrets/): "Compose delivers each secret by bind-mounting a single file into the container" |
 
 The third one was also tested in a container: the secret is the file of the computer, mounted read-only. `docker inspect` shows this mount

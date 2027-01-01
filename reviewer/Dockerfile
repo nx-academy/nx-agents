@@ -12,8 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # The test cases stay out of the image: the agent must never see the expected answers.
 COPY sites.toml *.py ./
 
-# Run as a regular user.
-RUN useradd --create-home reviewer
+# Run as a regular user. It only needs to write to the runs folder.
+RUN useradd --create-home reviewer && mkdir sheets runs && chown reviewer runs
 USER reviewer
 
 CMD ["python", "-m", "unittest"]

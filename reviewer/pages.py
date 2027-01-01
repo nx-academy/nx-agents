@@ -19,6 +19,7 @@ MAX_DOWNLOAD_SECONDS = 40  # Longest download, even if the server keeps sending.
 MAX_PAGE_BYTES = 5_000_000
 MAX_PART_CHARS = 20_000  # About 5,000 tokens.
 MAX_LINKS = 80
+MAX_OUTLINE_CHARS = 1_500  # For each part.
 USER_AGENT = "Mozilla/5.0 (compatible; doc-reader/1.0)"
 
 NOT_CONTENT = ["script", "style", "noscript", "template", "nav", "footer", "aside", "button", "svg", "form"]
@@ -112,6 +113,15 @@ def split_text(text: str) -> list[str]:
     return [*parts, text]
 
 
+def outline(parts: list[str]) -> str:
+    """The titles found in the parts after the first one, so the model can go straight to the right one."""
+    lines = []
+    for number, part in enumerate(parts[1:], 2):
+        titles = re.findall(r"(?m)^#{2,3} (.+)$", part)
+        lines.append(f"- Part {number}: {' | '.join(titles)[:MAX_OUTLINE_CHARS] or 'no title'}")
+    return "\n".join(lines)
+
+
 class DocReader:
     """Read pages during one run, and remember their text to check the quotes later."""
 
@@ -119,6 +129,7 @@ class DocReader:
         self.sites = sites
         self.opener = urllib.request.build_opener(CheckedRedirects(sites))
         self.pages: dict[str, tuple[str, list[str]]] = {}
+        self.given: set[tuple[str, int]] = set()
 
     def read_doc_page(self, url: str, part: int = 1) -> str:
         """The tool itself. It never raises: the model reads the error and can try something else."""
@@ -130,10 +141,15 @@ class DocReader:
             parts = split_text(text)
             if not 1 <= part <= len(parts):
                 raise PageError(f"this page has {len(parts)} part(s), part {part} does not exist")
+            if (url, part) in self.given:
+                raise PageError(f"you already received part {part} of {len(parts)} of this page, it is above in the conversation")
         except (PageError, OSError, HTTPException, ValueError) as error:
             return f"Error: {error}"
 
+        self.given.add((url, part))
         answer = f"Page: {url}\nPart {part} of {len(parts)}\n\n{parts[part - 1]}"
+        if part == 1 and len(parts) > 1:
+            answer += "\n\nSections of the other parts:\n" + outline(parts)
         if part == 1 and links:
             answer += "\n\nLinks of this page to allowed sites:\n" + "\n".join(links[:MAX_LINKS])
         return answer

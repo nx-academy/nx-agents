@@ -51,6 +51,6 @@ the original. Only the main branch of the chosen projects is allowed.
 
 ## Limits
 
-- The model must read the parts in order: it does not know what the next ones contain.
+- The first part lists the main sections of the others, but a detail without its own title stays hard to find.
 - A page built by JavaScript in the browser would be empty or incomplete.
 - Formatting is lost: `code` in a sentence becomes plain text. The check of the quotes must accept this difference.

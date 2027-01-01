@@ -91,6 +91,18 @@ class ReadTest(unittest.TestCase):
             self.assertIn("part 9 does not exist", self.read(answers, part=9))
 
 
+    def test_first_part_announces_the_sections_of_the_others(self):
+        with patch.object(pages, "MAX_PART_CHARS", 12):
+            answer = self.read({"https://docs.example.com/a": (200, "text/plain", "## One\naaa\n## Two\nbbb")})
+        self.assertIn("- Part 2: Two", answer)
+
+    def test_same_part_is_not_sent_twice(self):
+        with fake_web({"https://docs.example.com/a": (200, "text/plain", "hello")}):
+            reader = DocReader(SITES)
+            reader.read_doc_page("https://docs.example.com/a")
+            self.assertIn("already received", reader.read_doc_page("https://docs.example.com/a#section"))
+
+
 class HtmlTest(unittest.TestCase):
     def convert(self, html):
         return html_to_text(html, "https://docs.example.com/a", SITES)
