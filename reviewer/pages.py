@@ -138,6 +138,11 @@ class DocReader:
             answer += "\n\nLinks of this page to allowed sites:\n" + "\n".join(links[:MAX_LINKS])
         return answer
 
+    def text_of(self, url: str) -> str | None:
+        """The full text of a page read during this run, or None."""
+        page = self.pages.get(urldefrag(url.strip()).url)
+        return page[0] if page else None
+
     def load(self, url: str) -> tuple[str, list[str]]:
         if not is_allowed(url, self.sites):
             raise PageError(f"{url} is not on an allowed site")

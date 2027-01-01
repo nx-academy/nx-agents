@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The first tool works ([how it reads pages](reviewer-pages.md)). The name can still change.
+Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)). Next: the loop. The name can still change.
 
 ## Why this agent
 
@@ -67,7 +67,7 @@ If this is not enough, the tests will show it, and a search tool can be added th
 
 | Field | Check made by the code |
 | --- | --- |
-| `quote`: the exact passage of the sheet | It must exist in the sheet |
+| `quote`: the exact passage of the sheet | It must exist in the sheet, and not be already reported |
 | `problem`: what is wrong, in French | |
 | `kind`: `wrong` or `outdated` | One of the two values |
 | `source_url`: the page that proves it | The agent must have read it during this run |
