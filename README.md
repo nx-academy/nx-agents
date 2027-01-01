@@ -9,7 +9,7 @@ I build them to learn how agents work, and to solve real problems on NX.
 | Agent | What it does | Status |
 | --- | --- | --- |
 | [Scout](docs/scout.md) | Reads RSS feeds and picks the few articles worth my time | Version 1 in use |
-| [Reviewer](docs/reviewer.md) | Checks the technical sheets of NX against the official documentation | Design |
+| [Reviewer](docs/reviewer.md) | Checks the technical sheets of NX against the official documentation | Version 1 in progress |
 
 ## Related repositories
 

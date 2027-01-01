@@ -1,0 +1,33 @@
+# The only addresses Reviewer may open, and where it can start reading.
+# An allowed address ends with "/" and covers everything below it.
+# On a site where anyone can publish, such as GitHub, allow one branch of the project: other addresses can show the work of strangers.
+
+[[sites]]
+name = "Docker"
+allowed = ["https://docs.docker.com/"]
+start_pages = ["https://docs.docker.com/"]
+
+[[sites]]
+name = "GitHub Actions"
+allowed = ["https://docs.github.com/en/"]
+start_pages = ["https://docs.github.com/en/actions"]
+
+[[sites]]
+name = "JavaScript"
+allowed = ["https://developer.mozilla.org/"]
+start_pages = ["https://developer.mozilla.org/en-US/docs/Web/JavaScript"]
+
+[[sites]]
+name = "Node.js"
+allowed = ["https://nodejs.org/"]
+start_pages = ["https://nodejs.org/en/about/previous-releases"]
+
+[[sites]]
+name = "PostgreSQL image"
+allowed = ["https://raw.githubusercontent.com/docker-library/docs/master/postgres/"]
+start_pages = ["https://raw.githubusercontent.com/docker-library/docs/master/postgres/README.md"]
+
+[[sites]]
+name = "Vault"
+allowed = ["https://raw.githubusercontent.com/hashicorp/vault/main/"]
+start_pages = ["https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE"]

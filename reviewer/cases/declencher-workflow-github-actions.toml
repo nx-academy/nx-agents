@@ -61,4 +61,4 @@ kind = "outdated"
 passages = ["node-version: 20"]
 problem = "Node.js 20 is no longer supported."
 source_url = "https://nodejs.org/en/about/previous-releases"
-proof = 'v20 has the status "EOL"'
+proof = "v20 | Iron | Apr 17, 2023 | Mar 24, 2026 | EOL"

@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: design. No code yet. The name can still change.
+Status: version 1 in progress. The first tool works ([how it reads pages](reviewer-pages.md)). The name can still change.
 
 ## Why this agent
 
@@ -85,7 +85,7 @@ claim with a real quote.
 ### The limits
 
 - Maximum number of turns, and maximum number of tokens per run. The first values are chosen after a few real runs.
-- Maximum page size, because a long page fills the conversation and costs tokens at every turn.
+- Long pages are given in parts, because everything the model reads stays in the conversation and costs tokens at every turn.
 - A log of every model call and every tool call.
 - When a limit is reached, the report is still written, and says that the review is incomplete.
 
