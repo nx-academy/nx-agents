@@ -7,7 +7,7 @@ own document when its turn comes.
 
 | Order | Idea | Shape | Starts when |
 | --- | --- | --- | --- |
-| 1 | [Evaluate Reviewer](reviewer.md#next-step-evaluatepy) | Script | Now |
+| 1 | [Evaluate Reviewer](reviewer-evaluation.md#next) | Script | Now |
 | 2 | Corrector | Pipeline | The issues of Reviewer are reliable |
 | 3 | Tester | Script, then maybe an agent | The Corrector works |
 | 4 | Style reviewer | To be decided | I have collected texts that sound like me |

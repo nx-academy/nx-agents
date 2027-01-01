@@ -21,13 +21,13 @@ problem = "The data survives a restart. It is lost when the container is deleted
 source_url = "https://docs.docker.com/engine/storage/"
 proof = "Data written to the container layer doesn't persist when the container is destroyed"
 
-# Found by running the example. No official page saying it was found, so Reviewer may not be able to prove it: count it separately.
+# Found by running the example: "docker compose config" answers 'service "db" refers to undefined volume pg_data: invalid compose project'.
+# The proof below is indirect: the page says where the volume is defined, not what happens without it.
 [[errors]]
 id = "undeclared-volume"
 origin = "real"
 kind = "wrong"
-provable = false
 passages = ["si on l’omet, Docker le crée quand même automatiquement"]
 problem = "Compose refuses a named volume that is missing from the top-level volumes key."
-source_url = ""
-proof = 'Output of "docker compose config": service "db" refers to undefined volume pg_data: invalid compose project'
+source_url = "https://docs.docker.com/reference/compose-file/container-spec/"
+proof = "the name of a volume defined in the top-level volumes key"

@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)) and [the loop](reviewer-loop.md) runs. Next: [measure it on every case](#next-step-evaluatepy). The name can still change.
+Status: version 1 in progress. The agent runs ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md), [the loop](reviewer-loop.md)) and is [measured on four sheets](reviewer-evaluation.md). Next: compare it with a simple call, then use the sheets kept aside. The name can still change.
 
 ## Why this agent
 
@@ -127,7 +127,7 @@ never be used to improve the prompt.
 | `bien-gerer-secrets-docker.md` | 3 real | Improve the prompt |
 | `declencher-workflow-github-actions.md` | 5 planted, 1 real | Improve the prompt |
 | `bien-utiliser-volumes-docker.md` | 3 real | Improve the prompt |
-| `les-retours-de-fonction-en-javascript.md` | 1 real, found by Reviewer | Improve the prompt (false alarms) |
+| `les-retours-de-fonction-en-javascript.md` | None | Improve the prompt (false alarms) |
 | `bien-gerer-reseaux-docker.md` | 4, prepared by me | **Kept aside** |
 | `gerer-secrets-github-actions.md` | None | **Kept aside** (false alarms) |
 
@@ -135,12 +135,14 @@ Each case is a copy of the sheet and a TOML file with the expected errors, in `r
 `data/reviewer/kept_aside/`, ignored by Git. The coding agent helps write the prompt, so it must not open this folder. The evaluation shows
 only the totals for the two sheets kept aside.
 
-One error of the sheet on volumes was found by running the example, and no official page saying it was found. Reviewer may not be able to
-prove it, so it is counted separately.
+One error of the sheet on volumes was found by running the example. Its proof in the documentation is indirect: the page says where a volume is
+defined, not what happens without it. It was first counted separately, then with the others, because every trial had received this page.
 
 **An old version is not an error** if it is still supported and works. Otherwise, the agent would report every version number.
 
-### Next step: `evaluate.py`
+### The evaluation
+
+The plan is below, the [results are here](reviewer-evaluation.md).
 
 An agent can be judged in two ways:
 

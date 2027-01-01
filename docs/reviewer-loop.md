@@ -75,4 +75,4 @@ With both corrections, one run each, on the three known errors of `bien-gerer-se
 - **These results are flattering.** The start pages include the license of Vault and the releases of Node.js, which prove two of the three
   errors. They were added because these errors were known. The sheet on Docker networks, kept aside, will be a fairer test.
 - One run proves little: the same model can follow another path next time.
-- The comparison with a simple call, without tools, is not done yet.
+- The comparison with a simple call, without tools, is not done yet. See [the evaluation](reviewer-evaluation.md).

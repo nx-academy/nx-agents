@@ -1,0 +1,104 @@
+# Reviewer: the evaluation
+
+The fourth brick of [Reviewer](reviewer.md): measure it on sheets whose errors are known, change one thing, and measure again.
+
+**Result so far**: version 3 with deepseek finds 33 of 36 known errors, with one false alarm in 12 reviews. These sheets were used to improve the
+agent, so this number is flattering. The two sheets kept aside are not used yet.
+
+## Run it
+
+From the root of the repository, in PowerShell:
+
+```powershell
+docker build -t nx-reviewer reviewer
+docker run --rm --env-file .env -v "${PWD}/reviewer/cases:/app/sheets:ro" -v "${PWD}/data/reviewer/runs:/app/runs" nx-reviewer python trials.py v4
+```
+
+`v4` is the name of the series. **Use a new name after each change of the agent**: the script does not check it, and a series must measure only one
+version. Add `--models`, `--sheets` or `--trials` to run less.
+
+Each trial is saved in `data/reviewer/runs/<name>/`, ignored by Git. A saved trial is not run again, so the same command finishes an interrupted
+series, or scores it again for free after a correction of the known errors.
+
+## How it works
+
+| Step | File | What it does |
+| --- | --- | --- |
+| Run | `trials.py` | Runs the agent 3 times on each sheet, and saves the log, the issues and the pages |
+| Score | `evaluate.py` | Compares the place of each issue in the sheet with the known errors |
+| Explain | `evaluate.py` | Says why an error was missed |
+| Read | `a-relire.md` | Shows the reasons of the agent, to be judged by hand |
+
+An issue is **found** if it overlaps a known error, a **duplicate** if this error is already found, and **to read** otherwise. One issue finds one
+error at most. The code compares places, not reasons: an agent can show the right sentence for a bad reason.
+
+| Why an error was missed | Where to look first |
+| --- | --- |
+| `page not opened` | The choice of the claims, the start pages, the links |
+| `part not read` | The outline of the long pages |
+| `proof read` | The prompt or the model |
+| `report refused` | The checks of `report_issue` and their messages |
+| `proof changed` | The test case: the documentation has changed |
+
+## The three versions
+
+Four sheets, 12 known errors, 3 trials each, on 1 January 2027. All the series are scored with the same known errors.
+
+| Version | Commit | What changed |
+| --- | --- | --- |
+| v1 | `e19fb42` | The first agent |
+| v2 | `354fa22` | Prompt: report at once, give up a claim after two or three pages |
+| v3 | `fe280ba` | Code: 10 reads at most, a second chance after a cut answer. Prompt: which simplifications to report |
+
+| | deepseek v1 | v2 | v3 | glm v1 | v2 | v3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Errors found, of 36 | 29 | 30 | **33** | 21 | 24 | 29 |
+| Finished reviews, of 12 | 10 | 7 | **11** | 8 | 11 | 11 |
+| False alarms | 1 | 1 | 1 | 0 | 0 | 0 |
+| Tokens per review | 206,892 | 208,293 | 157,553 | 139,086 | 144,969 | 129,038 |
+| Cost of the series | €1.64 | €1.66 | **€1.32** | €3.85 | €3.79 | €3.52 |
+
+The models are `deepseek-v4.1-flash-1214` and `glm-5.3`. The costs are estimates: list prices before tax, found through a search and not checked on
+an invoice, without the discount for cached tokens.
+
+**Choice: version 3 with deepseek.** It finds more errors than glm, for less than half of the price. glm uses fewer tokens, but each one costs more.
+
+## What I learned
+
+- **A rule in a prompt is a request, a rule in the code is a guarantee.** In v2, the prompt asked to give up a claim after two or three pages.
+  On the sheet about volumes, deepseek still read 17 to 20 pages and never finished. In v3, with a budget announced after each read, it read 9 or 10
+  and finished every time. No read was refused: knowing what was left seems to be enough.
+- **A cut answer loses everything that was not reported.** glm had seen the errors of a sheet, and was cut before reporting them: 0 of 3.
+- **A cause is where to look, not the answer.** "Page not opened" looked like a failed search. The logs showed that the agent had seen the
+  error, then decided that it was not worth reporting.
+- **The labels can be wrong too.** An issue was added to the known errors, then removed: the sentence was clumsy, but the next one in the sheet
+  explained it correctly.
+- **Two errors more can be luck.** The 36 are 12 errors seen 3 times, and the same version does not find the same errors each time.
+
+## Is it the model or the prompt?
+
+To find out, `gpt-6.2-sol` ran the agent of v2, 3 times on two sheets, through an adapter (`8c82a16`). It cost $3.40 at most.
+
+| gpt-6.2-sol | Volumes | JavaScript |
+| --- | --- | --- |
+| Errors found | 9 of 9 | None to find |
+| Other issues | 6 | 15 |
+| Finished reviews | 0 of 3 | 3 of 3 |
+
+Both matter. With the same prompt and the same proof in the conversation, it reported an error that the two other models ignored almost every time.
+But it also reported many details that are exact and useless to a beginner, and it did not finish the sheet on volumes either.
+
+I stay with Scaleway for now.
+
+## Limits
+
+- **The error `data-lost-on-restart` is never found** by deepseek or glm. They often see it, then excuse it as a simplification, or look for a page
+  that says it more directly. The rule added in v3 did not help.
+- v3 changed several things at once. Each one has its own sign in the logs, but the total cannot be shared between them.
+- The reasons of the errors found in the three series are not all read by hand yet.
+- The rules were written after reading the logs of these four sheets.
+
+## Next
+
+1. Compare with one simple call, without tools. If the agent does not do better, it is not worth its complexity.
+2. Run the two sheets kept aside, once, and show only their totals.
