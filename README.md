@@ -11,6 +11,8 @@ I build them to learn how agents work, and to solve real problems on NX.
 | [Scout](docs/scout.md) | Reads RSS feeds and picks the few articles worth my time | Version 1 in use |
 | [Reviewer](docs/reviewer.md) | Checks the technical sheets of NX against the official documentation | Version 1 in progress |
 
+What comes next is in the [roadmap](docs/roadmap.md).
+
 ## Related repositories
 
 - [nx-academy.github.io](https://github.com/nx-academy/nx-academy.github.io): the website
