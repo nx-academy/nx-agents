@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)) and [the loop](reviewer-loop.md) runs. Next: measure it on every case. The name can still change.
+Status: version 1 in progress. The two tools work ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md)) and [the loop](reviewer-loop.md) runs. Next: [measure it on every case](#next-step-evaluatepy). The name can still change.
 
 ## Why this agent
 
@@ -140,6 +140,29 @@ prove it, so it is counted separately.
 
 **An old version is not an error** if it is still supported and works. Otherwise, the agent would report every version number.
 
+### Next step: `evaluate.py`
+
+An agent can be judged in two ways:
+
+- **The result**: did it find the errors? This is the score.
+- **The path**: did it call the right tools? This explains the score. It is not a score, because several paths can be good.
+
+For each model, run every sheet used to improve the prompt several times, because one run proves little. Then show:
+
+| Measure | How |
+| --- | --- |
+| Errors found | The quote of an issue overlaps a passage of a known error. Errors with `provable = false` are counted separately |
+| False alarms | Every other issue. Read them by hand: some may be real errors that nobody knew |
+| Right reason | Overlapping is not enough: read the proof of the errors found, at least the first times |
+| For each missed error | Was the page that proves it opened? If not, the search failed. If yes, the reasoning failed |
+| Path | Turns, tokens, refused issues, pages asked twice, reviews that did not finish |
+
+Then run the comparison with one simple call, without tools. The two sheets kept aside are used last, once, with the chosen model and prompt,
+and only their totals are shown.
+
+The case on Docker networks is complete. At my request, a coding agent added its proofs on 1 January 2027, at the very end of a session. From now
+on, the rule applies again: a session that works on the prompt or the tools must not open `data/reviewer/kept_aside/`.
+
 ## First sheet
 
 `bien-gerer-secrets-docker.md`, as it was in commit `a2ef87d` of the website: medium length, with four links to official documentation. It
@@ -160,6 +183,9 @@ The tests must use a copy of this version, so that correcting the sheet on NX do
 
 - **Version 2**: review all the sheets, remember past reports, and do not report again what I refused.
 - Run it on a schedule, starting with the oldest sheets.
+- **Correct the sheets**: take the issues I have accepted, and open a pull request on the website. Probably a pipeline, not an agent: the code
+  finds the passage, one model call writes the new one, the code applies it and opens the pull request. I accept the issues before, and I
+  merge after. It needs the issues as data (JSON), not only as a report, and a GitHub token limited to this repository.
 - **Test the commands**: run the examples of a sheet and record which ones still work. Reviewer reads, this one would execute, so it needs an
   isolated environment. Start with a script: an agent is only useful if the examples need to be completed or repaired before they run.
 
@@ -168,7 +194,7 @@ The tests must use a copy of this version, so that correcting the sheet on NX do
 - [x] Confirm the passages above by reading the documentation.
 - [x] Choose the sheets with errors, and plant or confirm the errors of the first two.
 - [x] Plant errors in the sheet kept aside. I do it alone.
-- [ ] Complete its TOML file: an `id` and a proof for each error.
+- [x] Complete its TOML file: an `id` and a proof for each error.
 - [x] Choose two sheets without known errors.
 - [x] Correct the doubtful passages of these two sheets, in the test copies.
 - [x] Complete the list of allowed sites and start pages.

@@ -24,4 +24,4 @@ cd nx-agents
 claude
 ```
 
-Claude reads [AGENTS.md](AGENTS.md) at startup. To begin, ask: *"Read docs/reviewer.md and help me start version 1."*
+Claude reads [AGENTS.md](AGENTS.md) at startup. To begin, ask: *"Read docs/reviewer.md and help me with the next step."*
