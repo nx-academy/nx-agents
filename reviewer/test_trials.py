@@ -55,7 +55,7 @@ class TrialsTest(unittest.TestCase):
         (self.folder / "a.toml").write_text(CASE, encoding="utf-8")
         self.calls = []  # Also plays the client: the fake agent writes the models called in it.
         for name, value in {
-            "SHEETS_DIR": self.folder, "RUNS_DIR": self.folder, "SHEETS": ["a.md"], "create_client": lambda: self.calls,
+            "SHEETS_DIR": self.folder, "RUNS_DIR": self.folder, "SHEETS": ["a.md"], "create_client": lambda model: self.calls,
             "review_sheet": fake_agent,
         }.items():
             patcher = patch.object(trials, name, value)
