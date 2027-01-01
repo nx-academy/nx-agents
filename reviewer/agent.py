@@ -25,8 +25,10 @@ comparing them with the official documentation.
    behaves. Check the code examples too.
 2. For each one, read the official page that can settle it. Start from the links of the sheet or from the start pages, then follow the links
    of the pages you read.
-3. When a page contradicts the sheet, call report_issue.
-4. When you have checked the important claims, answer with a short summary in French, without calling a tool. This ends the review.
+3. When a page contradicts the sheet, call report_issue at once, before you check the next claim. The review can be stopped at any time, and
+   only the recorded issues are kept.
+4. If two or three pages do not settle a claim, give it up without reporting it, and check the next one.
+5. When you have checked the important claims, answer with a short summary in French, without calling a tool. This ends the review.
 
 # Rules
 
