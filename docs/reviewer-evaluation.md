@@ -3,7 +3,8 @@
 The fourth brick of [Reviewer](reviewer.md): measure it on sheets whose errors are known, change one thing, and measure again.
 
 **Result so far**: version 3 with deepseek finds 33 of 39 known errors, with one false alarm in 12 reviews. One simple call
-without tools finds 30. These sheets were used to improve the agent, so its number is flattering. The two sheets kept aside are not used yet.
+without tools finds 30. These sheets were used to improve the agent, so its number is flattering: on the two sheets kept aside, it finds 7 of 12
+and [does not pass its exam](#the-exam).
 
 ## Run it
 
@@ -119,6 +120,21 @@ The seven other errors are found every time by both.
 `restart-to-update-code` was unknown before this comparison: the simple call found it, and a test confirmed it. Adding it to the known errors favours
 the simple call a little. Without it, the scores are 27, 28 and 33 of 36.
 
+## The exam
+
+The two sheets kept aside, 3 trials each, with version 3 and deepseek, run once on 2 January 2027. The result needed to pass was written and
+committed before (`17bba4a`).
+
+| | Needed | Exam | Same agent, sheets used to improve it |
+| --- | --- | --- | --- |
+| Errors found | 8 of 12 | **7 of 12** (58%) | 33 of 39 (85%) |
+| False alarms | 2 at most in 6 reviews | 1 | 1 in 12 reviews |
+| Finished reviews | | 5 of 6 | 11 of 12 |
+| Tokens per review | | 107,550 | 157,553 |
+
+**Version 3 did not pass**, by one error. The false alarms stay rare, but it misses more errors on sheets it has never seen. One error more or less
+can be luck, and four known errors are few, so the exact score is uncertain. The reason of the missed errors is not known yet.
+
 ## Is it the model or the prompt?
 
 To find out, `gpt-6.2-sol` ran the agent of v2, 3 times on two sheets, through an adapter (`8c82a16`). It cost $3.40 at most.
@@ -149,7 +165,7 @@ What is left to finish version 1, in this order. The prompt and the tools no lon
 
 - [x] **Read the reasons** in `data/reviewer/runs/v3/a-relire.md`, and tick the good ones. I do it. One deepseek trial per sheet was enough.
 - [x] **Compare with one simple call**: [the agent is better, but not by much](#is-the-agent-better-than-one-simple-call).
-- [ ] **Run the two sheets kept aside**, once, with version 3 and deepseek, 3 trials each:
+- [x] **Run the two sheets kept aside**, once, with version 3 and deepseek, 3 trials each: [not passed](#the-exam).
 
   ```powershell
   docker run --rm --env-file .env -v "${PWD}/reviewer/cases:/app/sheets:ro" -v "${PWD}/data/reviewer/kept_aside:/app/kept_aside:ro" -v "${PWD}/data/reviewer/runs:/app/runs" nx-reviewer python trials.py exam --exam

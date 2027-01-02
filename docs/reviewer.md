@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The agent runs ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md), [the loop](reviewer-loop.md)) and is [measured on four sheets](reviewer-evaluation.md). It was compared with a simple call. Next: use the sheets kept aside. The name can still change.
+Status: version 1 in progress. The agent runs ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md), [the loop](reviewer-loop.md)) and is [measured on four sheets](reviewer-evaluation.md). It was compared with a simple call. It [did not pass its exam](reviewer-evaluation.md#the-exam) on the sheets kept aside, by one error. The name can still change.
 
 ## Why this agent
 
