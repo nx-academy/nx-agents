@@ -56,7 +56,7 @@ class TrialsTest(unittest.TestCase):
         self.calls = []  # Also plays the client: the fake agent writes the models called in it.
         for name, value in {
             "SHEETS_DIR": self.folder, "RUNS_DIR": self.folder, "SHEETS": ["a.md"], "create_client": lambda model: self.calls,
-            "review_sheet": fake_agent,
+            "review_sheet": fake_agent, "KEPT_ASIDE_DIR": self.folder / "kept_aside", "KEPT_ASIDE": ["b.md"],
         }.items():
             patcher = patch.object(trials, name, value)
             patcher.start()
@@ -116,6 +116,52 @@ class TrialsTest(unittest.TestCase):
         with patch.object(trials, "MAX_SERIES_TOKENS", 100), patch.object(trials, "PARALLEL_TRIALS", 1):
             code, _ = self.run_main("--models", "m", "--trials", "3")
         self.assertEqual((code, len(self.calls)), (1, 1))
+
+    def prepare_exam(self, case: str = CASE) -> None:
+        folder = self.folder / "kept_aside"
+        folder.mkdir()
+        (folder / "b.md").write_text((self.folder / "a.md").read_text(encoding="utf-8"), encoding="utf-8")
+        (folder / "b.toml").write_text(case, encoding="utf-8")
+
+    def test_exam_shows_only_the_totals(self):
+        self.prepare_exam()
+        code, output = self.run_main("--exam", "--trials", "2")
+        self.assertEqual((code, self.calls), (0, [trials.MODEL] * 2))
+        for line in ("errors found: 2 of 4", "to read: 2", "b--"):
+            self.assertIn(line, output)
+        for secret in ("port", "user", "proof read", "Une phrase", "a-relire"):
+            self.assertNotIn(secret, output)
+        self.assertFalse(list(self.folder.glob("v1/*.md")))
+
+    def test_exam_is_taken_once(self):
+        self.prepare_exam()
+        self.run_main("--exam", "--trials", "1")
+        self.assertEqual(self.run_main("--exam", "--trials", "1")[0], 0)  # The same series: nothing runs again.
+        (self.folder / "v1").rename(self.folder / "v0")
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.run_main("--exam", "--trials", "1")
+        self.assertIn("already used", errors.getvalue())
+        self.assertEqual(len(self.calls), 1)
+
+    def test_exam_hides_the_content_of_a_broken_case(self):
+        self.prepare_exam(CASE.replace("le port par défaut est 81", "un passage secret"))
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.run_main("--exam")
+        self.assertIn("cannot be read", errors.getvalue())
+        self.assertNotIn("secret", errors.getvalue())
+        self.assertEqual(self.calls, [])
+
+    def test_exam_hides_the_message_of_a_failed_trial(self):
+        self.prepare_exam()
+
+        def broken(*_):
+            raise RuntimeError("a passage of the sheet")
+
+        with patch.object(trials, "review_sheet", broken):
+            code, output = self.run_main("--exam", "--trials", "1")
+        self.assertEqual(code, 1)
+        self.assertIn("failed, RuntimeError", output)
+        self.assertNotIn("passage", output)
 
 
 if __name__ == "__main__":

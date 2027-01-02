@@ -18,15 +18,17 @@ from agent import Review, review_sheet
 from evaluate import KnownError, Score, explain_missed, load_case, refused_reports, score_issues
 from issues import Issue
 from pages import DocReader, load_sites
-from review import RUNS_DIR, SHEETS_DIR, create_client, markdown_safe
+from review import APP_DIR, MODEL, RUNS_DIR, SHEETS_DIR, create_client, markdown_safe
 
-# The sheets kept aside are not in this list, on purpose.
+# The sheets kept aside are not in this list, on purpose: only --exam uses them.
 SHEETS = [
     "bien-gerer-secrets-docker.md",
     "bien-utiliser-volumes-docker.md",
     "declencher-workflow-github-actions.md",
     "les-retours-de-fonction-en-javascript.md",
 ]
+KEPT_ASIDE_DIR = APP_DIR / "kept_aside"  # Mounted only for the exam.
+KEPT_ASIDE = ["bien-gerer-reseaux-docker.md", "gerer-secrets-github-actions.md"]
 MODELS = ["deepseek-v4.1-flash-1214", "glm-5.3"]
 TRIALS = 3
 PARALLEL_TRIALS = 4
@@ -47,6 +49,12 @@ class Trial:
     cut: int
 
 
+def sheet_path(sheet: str) -> Path:
+    """One sheet kept aside is in its own folder, the other is with the cases."""
+    kept_aside = KEPT_ASIDE_DIR / sheet
+    return kept_aside if kept_aside.exists() else SHEETS_DIR / sheet
+
+
 def trial_path(folder: Path, sheet: str, model: str, number: int) -> Path:
     return folder / f"{Path(sheet).stem}--{model}--{number}.jsonl"
 
@@ -64,7 +72,7 @@ def read_events(path: Path) -> list[dict]:
 
 def run_trial(client: OpenAI, path: Path, sheet: str, model: str) -> Review:
     """Run the agent once. Save every event, then the result with the pages it read, which are needed to explain the missed errors."""
-    text, _ = load_case(SHEETS_DIR / sheet)
+    text, _ = load_case(sheet_path(sheet))
     reader = DocReader(load_sites())  # A new one each time: nothing passes from one trial to the next.
     with path.open("w", encoding="utf-8") as file:
 
@@ -85,7 +93,7 @@ def run_trial(client: OpenAI, path: Path, sheet: str, model: str) -> Review:
 def score_trial(events: list[dict]) -> Trial:
     """Score a saved trial. It calls no model, so a correction of the known errors costs nothing."""
     result = events[-1]
-    sheet, errors = load_case(SHEETS_DIR / result["sheet"])
+    sheet, errors = load_case(sheet_path(result["sheet"]))
     review = Review(
         issues=[Issue(**issue) for issue in result["issues"]],
         **{key: result[key] for key in ("complete", "end", "turns", "input_tokens", "output_tokens")},
@@ -103,8 +111,8 @@ def score_trial(events: list[dict]) -> Trial:
     )
 
 
-def summarise(trials: list[Trial]) -> str:
-    """The results of one model."""
+def summarise(trials: list[Trial], details: bool = True) -> str:
+    """The results of one model. Without details, only the totals: nothing that says what the errors are."""
     found = [error for trial in trials for error, _ in trial.score.found]
     missed = [error for trial in trials for error in trial.score.missed]
     provable = sum(error.provable for error in found + missed)
@@ -119,11 +127,13 @@ def summarise(trials: list[Trial]) -> str:
         f"  refused issues: {sum(trial.refused for trial in trials)}, parts asked twice: {sum(trial.repeated for trial in trials)}, "
         f"cut answers: {sum(trial.cut for trial in trials)}",
     ]
+    if not details:
+        return "\n".join(lines)
     for sheet in sorted({trial.sheet for trial in trials}):
         of_sheet = [trial for trial in trials if trial.sheet == sheet]
         alarms = sum(len(trial.score.to_read) for trial in of_sheet)
         lines.append(f"  {sheet}: {len(of_sheet)} trial(s), {alarms} to read")
-        for error in load_case(SHEETS_DIR / sheet)[1]:
+        for error in load_case(sheet_path(sheet))[1]:
             causes = Counter(trial.causes[error.id] for trial in of_sheet if error.id in trial.causes)
             why = ", ".join(f"{cause} x{times}" for cause, times in causes.most_common())
             lines.append(f"    {error.id}: {len(of_sheet) - causes.total()} of {len(of_sheet)}" + (f" ({why})" if why else ""))
@@ -166,15 +176,32 @@ def save_reading(folder: Path, text: str) -> Path:
     return path
 
 
+def exam_problem(folder: Path) -> str:
+    """Why the exam cannot start, or an empty text. It never repeats the message of an error: it could contain a passage of a known error."""
+    for sheet in KEPT_ASIDE:
+        if any(path.parent != folder for path in RUNS_DIR.glob(f"*/{Path(sheet).stem}--*.jsonl")):
+            return f"{sheet} was already used in another series. An exam is taken once: new sheets are needed."
+        try:
+            load_case(sheet_path(sheet))
+        except Exception as error:
+            return f"the case of {sheet} cannot be read ({type(error).__name__}). Is the folder kept_aside mounted?"
+    return ""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("name", help="name of the series, for example v1")
     parser.add_argument("--models", nargs="+", default=MODELS)
     parser.add_argument("--sheets", nargs="+", default=SHEETS, choices=SHEETS)
     parser.add_argument("--trials", type=int, default=TRIALS)
+    parser.add_argument("--exam", action="store_true", help="use the sheets kept aside, once, with the chosen model, and show only the totals")
     args = parser.parse_args()
 
     folder = RUNS_DIR / args.name
+    if args.exam:
+        args.sheets, args.models = KEPT_ASIDE, [MODEL]
+        if problem := exam_problem(folder):
+            parser.error(problem)
     folder.mkdir(exist_ok=True)
     wanted = [
         (trial_path(folder, sheet, model, number), sheet, model)
@@ -194,9 +221,12 @@ def main() -> int:
         try:
             review = run_trial(clients[model], path, sheet, model)
         except Exception as error:  # One failed trial must not lose the others. It has no result, so it will run again next time.
-            print(f"{path.stem}: failed, {type(error).__name__}: {str(error)[:200]}")
+            print(f"{path.stem}: failed, {type(error).__name__}" + ("" if args.exam else f": {str(error)[:200]}"))
             return
         spent += review.tokens
+        if args.exam:
+            print(f"{path.stem}: done")
+            return
         print(f"{path.stem}: {len(review.issues)} issue(s), {review.turns} turns, {review.tokens:,} tokens, complete: {review.complete}")
 
     if todo:
@@ -210,9 +240,10 @@ def main() -> int:
     for model in args.models:
         of_model = [trial for trial in trials if trial.model == model]
         if of_model:
-            print(f"\n{model}\n{summarise(of_model)}")
-    reading = save_reading(folder, render_reading(trials))
-    print(f"\nTo read by hand: runs/{args.name}/{reading.name}")
+            print(f"\n{model}\n{summarise(of_model, details=not args.exam)}")
+    if not args.exam:
+        reading = save_reading(folder, render_reading(trials))
+        print(f"\nTo read by hand: runs/{args.name}/{reading.name}")
     return 0 if len(trials) == len(wanted) else 1
 
 

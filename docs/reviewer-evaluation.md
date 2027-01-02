@@ -149,8 +149,16 @@ What is left to finish version 1, in this order. The prompt and the tools no lon
 
 - [x] **Read the reasons** in `data/reviewer/runs/v3/a-relire.md`, and tick the good ones. I do it. One deepseek trial per sheet was enough.
 - [x] **Compare with one simple call**: [the agent is better, but not by much](#is-the-agent-better-than-one-simple-call).
-- [ ] **Run the two sheets kept aside**, once, with version 3 and deepseek. `trials.py` refuses them on purpose, so it needs a small change. Print
-  **only the totals**: no quote, no error id, no reading file. The coding agent must not open `data/reviewer/kept_aside/`, nor the logs of this run.
+- [ ] **Run the two sheets kept aside**, once, with version 3 and deepseek, 3 trials each:
+
+  ```powershell
+  docker run --rm --env-file .env -v "${PWD}/reviewer/cases:/app/sheets:ro" -v "${PWD}/data/reviewer/kept_aside:/app/kept_aside:ro" -v "${PWD}/data/reviewer/runs:/app/runs" nx-reviewer python trials.py exam --exam
+  ```
+
+  **Passed if** it finds at least 8 of 12 errors, with 2 false alarms at most in the 6 reviews. I chose this on 2 January 2027, before the run.
+
+  `--exam` shows **only the totals**: no quote, no error id, no reading file. It refuses to start if these sheets were used in another series. The
+  coding agent must not open `data/reviewer/kept_aside/`, nor the logs of this run in `data/reviewer/runs/exam/`.
   If the result is bad, write it as it is. After a correction, these sheets can no longer be used as an exam: new ones are needed.
 - [ ] **Correct a real sheet** of NX with a report of Reviewer. First check that the errors are still online.
 - [ ] **Tidy up**: decide whether to revert the OpenAI experiment (`git revert 8c82a16`; later commits changed one of its tests, so expect a small
