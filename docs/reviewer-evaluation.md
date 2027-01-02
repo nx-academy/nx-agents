@@ -100,5 +100,21 @@ I stay with Scaleway for now.
 
 ## Next
 
-1. Compare with one simple call, without tools. If the agent does not do better, it is not worth its complexity.
-2. Run the two sheets kept aside, once, and show only their totals.
+What is left to finish version 1, in this order. The prompt and the tools no longer change: version 3 with deepseek is the one to examine.
+
+- [ ] **Read the reasons** in `data/reviewer/runs/v3/a-relire.md`, and tick the good ones. I do it. One deepseek trial per sheet is enough to start.
+- [ ] **Compare with one simple call**: same model, same four sheets, 3 trials, but no tools and no documentation. It answers with a list of
+  issues, scored with `score_issues`. It cannot give a checked proof, so compare the errors found, the false alarms, and the time I would need to
+  check them. Expected cost: less than €0.50. Not written yet.
+- [ ] **Run the two sheets kept aside**, once, with version 3 and deepseek. `trials.py` refuses them on purpose, so it needs a small change. Print
+  **only the totals**: no quote, no error id, no reading file. The coding agent must not open `data/reviewer/kept_aside/`, nor the logs of this run.
+  If the result is bad, write it as it is. After a correction, these sheets can no longer be used as an exam: new ones are needed.
+- [ ] **Correct a real sheet** of NX with a report of Reviewer. First check that the errors are still online.
+- [ ] **Tidy up**: decide whether to revert the OpenAI experiment (`git revert 8c82a16`; later commits changed one of its tests, so expect a small
+  conflict), and update the documents.
+
+Decisions already made:
+
+- Broken links are not the job of Reviewer. A separate tool may check them, see the [roadmap](roadmap.md#link-checker).
+- An unsupported version is `outdated`, even if it was supported when the sheet was written. The prompt does not say it yet.
+- A function without `return` "returns `undefined`" is an acceptable simplification: reporting the arrow functions is a false alarm.

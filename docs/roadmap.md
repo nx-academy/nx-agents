@@ -56,3 +56,11 @@ Helps me create new courses. Later, it could coordinate other agents.
 
 - Start with one agent and one task, for example suggesting the outline of a course.
 - Coordinate several agents only when each one is reliable alone, because their errors add up, and only if it measurably beats a single agent.
+
+## Link checker
+
+Not planned yet. Finds the links of the sheets that no longer lead to the right page.
+
+- A script is probably enough for the pages that no longer exist.
+- The hard case is a link that still works, but now leads to another page. Reviewer saw one: a page about bind mounts that became the summary of a
+  course.
