@@ -57,6 +57,21 @@ Helps me create new courses. Later, it could coordinate other agents.
 - Start with one agent and one task, for example suggesting the outline of a course.
 - Coordinate several agents only when each one is reliable alone, because their errors add up, and only if it measurably beats a single agent.
 
+## Suspect, then prove
+
+Not planned yet. A possible next version of Reviewer, in two steps:
+
+```text
+One call without tools lists what looks wrong -> the agent looks for a proof of each suspicion -> only the proved issues are reported
+```
+
+- Why: on the same sheets, [the two do not miss the same errors](reviewer-evaluation.md#is-the-agent-better-than-one-simple-call). The simple call
+  sees errors that the agent never reports, and the agent proves what it reports.
+- The suspicions without a proof could go in a separate list, for me to check, instead of being lost.
+- The risk: the agent may try to defend a suspicion instead of checking it, and prove something false with a real quote.
+- To measure it, compare it with version 3 of the agent, on new sheets too. The current ones gave the idea, so they cannot prove it alone.
+- Not before version 1 is finished: the agent must not change before its exam.
+
 ## Link checker
 
 Not planned yet. Finds the links of the sheets that no longer lead to the right page.

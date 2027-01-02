@@ -2,8 +2,8 @@
 
 The fourth brick of [Reviewer](reviewer.md): measure it on sheets whose errors are known, change one thing, and measure again.
 
-**Result so far**: version 3 with deepseek finds 33 of 36 known errors, with one false alarm in 12 reviews. These sheets were used to improve the
-agent, so this number is flattering. The two sheets kept aside are not used yet.
+**Result so far**: version 3 with deepseek finds 33 of 39 known errors, with one false alarm in 12 reviews. One simple call
+without tools finds 30. These sheets were used to improve the agent, so its number is flattering. The two sheets kept aside are not used yet.
 
 ## Run it
 
@@ -42,7 +42,8 @@ error at most. The code compares places, not reasons: an agent can show the righ
 
 ## The three versions
 
-Four sheets, 12 known errors, 3 trials each, on 1 January 2027. All the series are scored with the same known errors.
+Four sheets, 13 known errors, 3 trials each, on 1 January 2027. All the series are scored with the same known errors. The last one,
+`restart-to-update-code`, was added on 2 January: no series of this table had found it.
 
 | Version | Commit | What changed |
 | --- | --- | --- |
@@ -52,7 +53,7 @@ Four sheets, 12 known errors, 3 trials each, on 1 January 2027. All the series a
 
 | | deepseek v1 | v2 | v3 | glm v1 | v2 | v3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Errors found, of 36 | 29 | 30 | **33** | 21 | 24 | 29 |
+| Errors found, of 39 | 29 | 30 | **33** | 21 | 24 | 29 |
 | Finished reviews, of 12 | 10 | 7 | **11** | 8 | 11 | 11 |
 | False alarms | 1 | 1 | 1 | 0 | 0 | 0 |
 | Tokens per review | 206,892 | 208,293 | 157,553 | 139,086 | 144,969 | 129,038 |
@@ -73,7 +74,50 @@ an invoice, without the discount for cached tokens.
   error, then decided that it was not worth reporting.
 - **The labels can be wrong too.** An issue was added to the known errors, then removed: the sentence was clumsy, but the next one in the sheet
   explained it correctly.
-- **Two errors more can be luck.** The 36 are 12 errors seen 3 times, and the same version does not find the same errors each time.
+- **Two errors more can be luck.** The 39 are 13 errors seen 3 times, and the same version does not find the same errors each time.
+
+## Is the agent better than one simple call?
+
+`simple.py` sends the same sheet to the same model, once, without tools or documentation. The rules about what to report are the same, except one:
+"a page contradicts it" becomes "you are sure". It gives no source, because a model that has read nothing could only invent one.
+
+```powershell
+docker run --rm --env-file .env -v "${PWD}/reviewer/cases:/app/sheets:ro" -v "${PWD}/data/reviewer/runs:/app/runs" nx-reviewer python simple.py simple-v3
+```
+
+Four sheets, 3 trials each, with deepseek, on 2 January 2027. `simple-v2` adds a second chance after a cut answer, as the agent has:
+
+| | simple-v1 | simple-v2 | Agent v3 |
+| --- | --- | --- | --- |
+| Errors found, of 39 | 29 | 30 | **33** |
+| Finished reviews, of 12 | 9 | 10 | 11 |
+| False alarms | 1 | 0 | 1 |
+| Tokens per review | 13,073 | 20,896 | 157,553 |
+| Proof checked by the code | No | No | Yes |
+
+**The agent wins, but not by much.** They do not miss the same errors:
+
+| Error | simple-v1 | simple-v2 | Agent v3 |
+| --- | --- | --- | --- |
+| `node-20`, on two sheets | 2 of 6 | 3 of 6 | 6 of 6 |
+| `vault-license` | 1 of 3 | 0 of 3 | 3 of 3 |
+| `compose-secret-in-memory` | 1 of 3 | 2 of 3 | 3 of 3 |
+| `data-lost-on-restart` | 2 of 3 | 2 of 3 | 0 of 3 |
+| `restart-to-update-code` | 2 of 3 | 2 of 3 | 0 of 3 |
+
+The seven other errors are found every time by both.
+
+- **The model already knows most of the answers**, even the change of PostgreSQL 18. I expected the documentation to help with recent changes. These
+  sheets do not show it, and probably contain no change more recent than the training of the model.
+- **What the agent brings is the proof and the regularity.** I check a quote, instead of searching by myself. It costs 7 to 12 times more tokens.
+- **Part of the gap comes from cut answers, not from knowledge.** Without tools, the model often repeats the same sentence until the limit:
+  7 reviews of 12 were cut at least once in `simple-v2`.
+- **Asking for a proof may also hide errors.** The simple call reports the two errors about restarting a container, the agent never does.
+
+**Choice: keep the agent.** Combining both is an [idea for later](roadmap.md#suspect-then-prove).
+
+`restart-to-update-code` was unknown before this comparison: the simple call found it, and a test confirmed it. Adding it to the known errors favours
+the simple call a little. Without it, the scores are 27, 28 and 33 of 36.
 
 ## Is it the model or the prompt?
 
@@ -81,8 +125,8 @@ To find out, `gpt-6.2-sol` ran the agent of v2, 3 times on two sheets, through a
 
 | gpt-6.2-sol | Volumes | JavaScript |
 | --- | --- | --- |
-| Errors found | 9 of 9 | None to find |
-| Other issues | 6 | 15 |
+| Errors found | 12 of 12 | None to find |
+| Other issues | 3 | 15 |
 | Finished reviews | 0 of 3 | 3 of 3 |
 
 Both matter. With the same prompt and the same proof in the conversation, it reported an error that the two other models ignored almost every time.
@@ -92,20 +136,19 @@ I stay with Scaleway for now.
 
 ## Limits
 
-- **The error `data-lost-on-restart` is never found** by deepseek or glm. They often see it, then excuse it as a simplification, or look for a page
-  that says it more directly. The rule added in v3 did not help.
+- **The error `data-lost-on-restart` is never found** by the agent with deepseek or glm. They often see it, then excuse it as a
+  simplification, or look for a page that says it more directly. The rule added in v3 did not help.
 - v3 changed several things at once. Each one has its own sign in the logs, but the total cannot be shared between them.
-- The reasons of the errors found in the three series are not all read by hand yet.
+- Only one deepseek trial per sheet of v3 was read by hand. The 11 reasons are good, but one announces a wrong consequence: with PostgreSQL 18,
+  the container stops at startup, the data is not lost silently.
 - The rules were written after reading the logs of these four sheets.
 
 ## Next
 
 What is left to finish version 1, in this order. The prompt and the tools no longer change: version 3 with deepseek is the one to examine.
 
-- [ ] **Read the reasons** in `data/reviewer/runs/v3/a-relire.md`, and tick the good ones. I do it. One deepseek trial per sheet is enough to start.
-- [ ] **Compare with one simple call**: same model, same four sheets, 3 trials, but no tools and no documentation. It answers with a list of
-  issues, scored with `score_issues`. It cannot give a checked proof, so compare the errors found, the false alarms, and the time I would need to
-  check them. Expected cost: less than €0.50. Not written yet.
+- [x] **Read the reasons** in `data/reviewer/runs/v3/a-relire.md`, and tick the good ones. I do it. One deepseek trial per sheet was enough.
+- [x] **Compare with one simple call**: [the agent is better, but not by much](#is-the-agent-better-than-one-simple-call).
 - [ ] **Run the two sheets kept aside**, once, with version 3 and deepseek. `trials.py` refuses them on purpose, so it needs a small change. Print
   **only the totals**: no quote, no error id, no reading file. The coding agent must not open `data/reviewer/kept_aside/`, nor the logs of this run.
   If the result is bad, write it as it is. After a correction, these sheets can no longer be used as an exam: new ones are needed.

@@ -67,3 +67,23 @@ After that, two models out of three found the three known errors of the sheet, i
 - Writing the test cases found real errors on my website before the agent existed.
 
 **Sources in this repository**: [the loop](reviewer-loop.md), [reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md).
+
+## I compared my agent with one simple call
+
+Status: idea. Source: Reviewer, version 1. Stronger if [the combination of both](roadmap.md#suspect-then-prove) works.
+
+**The angle.** My agent reads the official documentation to find errors in my technical sheets. I compared it with one call to the same model, without
+any tool. The agent found 33 errors of 39, the simple call 30, with about 7 times fewer tokens.
+
+**What the reader learns.** Compare an agent with the simplest solution before trusting it. The score alone does not say what the agent is for: here, it
+is mostly the proof, and not the knowledge.
+
+**Possible outline**
+
+1. The agent, and its good score.
+2. The comparison: same model, same rules, no tools. My guess before the run: 29 to 31 errors of 36. The result: 27, then 28 with a second chance.
+3. They do not miss the same errors. The simple call even found one that nobody knew.
+4. Why ask for a proof, and what it may hide.
+5. The combination: one call suspects, the agent proves. To be written once it is measured.
+
+**Sources in this repository**: [the evaluation](reviewer-evaluation.md).

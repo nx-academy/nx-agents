@@ -31,3 +31,14 @@ passages = ["si on l’omet, Docker le crée quand même automatiquement"]
 problem = "Compose refuses a named volume that is missing from the top-level volumes key."
 source_url = "https://docs.docker.com/reference/compose-file/container-spec/"
 proof = "the name of a volume defined in the top-level volumes key"
+
+# Found by the simple call without tools, then confirmed by a test: a file copied in the image does not change after "docker restart".
+# The proof below is indirect: the page says that an image does not change, not what a restart does.
+[[errors]]
+id = "restart-to-update-code"
+origin = "real"
+kind = "wrong"
+passages = ["vous êtes obligé de redémarrer le conteneur à chaque fois"]
+problem = "Restarting is not enough. Without a bind mount, the image must be built again and the container created again."
+source_url = "https://docs.docker.com/build/building/best-practices/"
+proof = "Docker images are immutable. Building an image is taking a snapshot of that image at that moment."
