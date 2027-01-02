@@ -5,7 +5,7 @@ what is wrong or out of date.
 
 **Reviewer finds and proves. I decide and correct.**
 
-Status: version 1 in progress. The agent runs ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md), [the loop](reviewer-loop.md)) and is [measured on four sheets](reviewer-evaluation.md). It was compared with a simple call. It [did not pass its exam](reviewer-evaluation.md#the-exam) on the sheets kept aside, by one error. The name can still change.
+Status: version 1 is finished, except for one pull request to merge. The agent runs ([reading a page](reviewer-pages.md), [reporting an issue](reviewer-issues.md), [the loop](reviewer-loop.md)) and is [measured on four sheets](reviewer-evaluation.md). It was compared with a simple call. It [did not pass its exam](reviewer-evaluation.md#the-exam) on the sheets kept aside, by one error. The name can still change.
 
 ## Why this agent
 
@@ -203,5 +203,5 @@ The tests must use a copy of this version, so that correcting the sheet on NX do
 
 ## Open questions
 
-- Which model? Tool calling is not equally reliable with every model on Scaleway. Compare two or three on the same cases.
+- Which model? Answered: `deepseek-v4.1-flash-1214`, see [the evaluation](reviewer-evaluation.md#the-three-versions).
 - Should `scout/llm.py` be shared between agents, or copied? Start with a copy, and share it once both uses are clear.

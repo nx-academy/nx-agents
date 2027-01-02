@@ -11,7 +11,6 @@ from pathlib import Path
 from openai import OpenAI
 
 from agent import Review, review_sheet
-from openai_adapter import MODELS as OPENAI_MODELS, ResponsesAdapter
 from pages import DocReader, load_sites
 
 APP_DIR = Path(__file__).parent
@@ -22,10 +21,7 @@ MODEL = "deepseek-v4.1-flash-1214"
 KINDS = {"wrong": "Faux", "outdated": "Périmé"}
 
 
-def create_client(model: str) -> OpenAI | ResponsesAdapter:
-    if model in OPENAI_MODELS:
-        # A long timeout: a call given up too early is paid, then sent again.
-        return ResponsesAdapter(OpenAI(api_key=os.environ["OPENAI_API_KEY"], timeout=600, max_retries=2))
+def create_client() -> OpenAI:
     return OpenAI(base_url=BASE_URL, api_key=os.environ["SCW_SECRET_KEY"], timeout=120, max_retries=3)
 
 
@@ -74,7 +70,7 @@ def main() -> int:
             log_file.flush()  # Keep the log even if the run crashes.
             show(event)
 
-        review = review_sheet(create_client(args.model), args.model, sheet, DocReader(load_sites()), record)
+        review = review_sheet(create_client(), args.model, sheet, DocReader(load_sites()), record)
 
     (RUNS_DIR / f"{name}.md").write_text(render(review, args.sheet, args.model), encoding="utf-8")
     print(f"\n{len(review.issues)} issue(s), {review.tokens} tokens. Complete: {review.complete}. Report: runs/{name}.md")

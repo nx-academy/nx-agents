@@ -7,7 +7,7 @@ own document when its turn comes.
 
 | Order | Idea | Shape | Starts when |
 | --- | --- | --- | --- |
-| 1 | [Evaluate Reviewer](reviewer-evaluation.md#next) | Script | Now |
+| 1 | [Finish Reviewer, version 1](reviewer-evaluation.md#next) | Agent | Now |
 | 2 | Corrector | Pipeline | The issues of Reviewer are reliable |
 | 3 | Tester | Script, then maybe an agent | The Corrector works |
 | 4 | Style reviewer | To be decided | I have collected texts that sound like me |
@@ -59,7 +59,7 @@ Helps me create new courses. Later, it could coordinate other agents.
 
 ## Suspect, then prove
 
-Not planned yet. A possible next version of Reviewer, in two steps:
+A possible next version of Reviewer, in two steps. When to start it is not decided:
 
 ```text
 One call without tools lists what looks wrong -> the agent looks for a proof of each suspicion -> only the proved issues are reported
@@ -70,7 +70,7 @@ One call without tools lists what looks wrong -> the agent looks for a proof of 
 - The suspicions without a proof could go in a separate list, for me to check, instead of being lost.
 - The risk: the agent may try to defend a suspicion instead of checking it, and prove something false with a real quote.
 - To measure it, compare it with version 3 of the agent, on new sheets too. The current ones gave the idea, so they cannot prove it alone.
-- Not before version 1 is finished: the agent must not change before its exam.
+- Start by reading the logs of the [exam](reviewer-evaluation.md#the-exam) that version 1 did not pass, then prepare new sheets for the next one.
 
 ## Link checker
 

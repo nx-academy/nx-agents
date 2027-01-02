@@ -219,7 +219,7 @@ def main() -> int:
             print(f"{path.stem}: not started, the limit of the series is reached")
             return
         try:
-            review = run_trial(clients[model], path, sheet, model)
+            review = run_trial(client, path, sheet, model)
         except Exception as error:  # One failed trial must not lose the others. It has no result, so it will run again next time.
             print(f"{path.stem}: failed, {type(error).__name__}" + ("" if args.exam else f": {str(error)[:200]}"))
             return
@@ -230,7 +230,7 @@ def main() -> int:
         print(f"{path.stem}: {len(review.issues)} issue(s), {review.turns} turns, {review.tokens:,} tokens, complete: {review.complete}")
 
     if todo:
-        clients = {model: create_client(model) for model in {item[2] for item in todo}}
+        client = create_client()
         with ThreadPoolExecutor(PARALLEL_TRIALS) as pool:
             list(pool.map(run, todo))
 

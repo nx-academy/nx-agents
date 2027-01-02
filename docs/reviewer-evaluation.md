@@ -135,9 +135,28 @@ committed before (`17bba4a`).
 **Version 3 did not pass**, by one error. The false alarms stay rare, but it misses more errors on sheets it has never seen. One error more or less
 can be luck, and four known errors are few, so the exact score is uncertain. The reason of the missed errors is not known yet.
 
+**What it means for version 1**: a reported issue is worth reading, but a review without issues does not prove that a sheet is correct. The logs of
+the exam are still closed. Opening them is the first step of the next version, and it will need new sheets for its exam.
+
+## A real sheet, corrected
+
+On 2 January 2027, the sheet on Docker volumes was still online with its four known errors. The corrections are in a
+[pull request](https://github.com/nx-academy/nx-academy.github.io/pull/429).
+
+| Error | Found by the agent v3 | Found by the simple call |
+| --- | --- | --- |
+| `postgres-volume-path` | Yes | Yes |
+| `undeclared-volume` | Yes | Yes |
+| `data-lost-on-restart` | No | Yes |
+| `restart-to-update-code` | No | Yes |
+
+- **Each correction was tested, not only read.** The published example with PostgreSQL stopped at startup. The new one keeps its data when the
+  container is deleted and created again.
+- **Look for the same error elsewhere.** Another sheet uses the same path, but with `postgres:16`, where it is correct.
+
 ## Is it the model or the prompt?
 
-To find out, `gpt-6.2-sol` ran the agent of v2, 3 times on two sheets, through an adapter (`8c82a16`). It cost $3.40 at most.
+To find out, `gpt-6.2-sol` ran the agent of v2, 3 times on two sheets, through an adapter (`8c82a16`, removed since). It cost $3.40 at most.
 
 | gpt-6.2-sol | Volumes | JavaScript |
 | --- | --- | --- |
@@ -176,9 +195,9 @@ What is left to finish version 1, in this order. The prompt and the tools no lon
   `--exam` shows **only the totals**: no quote, no error id, no reading file. It refuses to start if these sheets were used in another series. The
   coding agent must not open `data/reviewer/kept_aside/`, nor the logs of this run in `data/reviewer/runs/exam/`.
   If the result is bad, write it as it is. After a correction, these sheets can no longer be used as an exam: new ones are needed.
-- [ ] **Correct a real sheet** of NX with a report of Reviewer. First check that the errors are still online.
-- [ ] **Tidy up**: decide whether to revert the OpenAI experiment (`git revert 8c82a16`; later commits changed one of its tests, so expect a small
-  conflict), and update the documents.
+- [ ] **Correct a real sheet** of NX with a report of Reviewer: [the sheet on Docker volumes](#a-real-sheet-corrected). To tick when the
+  [pull request](https://github.com/nx-academy/nx-academy.github.io/pull/429) is merged.
+- [x] **Tidy up**: the OpenAI experiment is removed, and the documents are up to date.
 
 Decisions already made:
 

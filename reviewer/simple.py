@@ -188,7 +188,7 @@ def main() -> int:
         print(f"{path.stem}: {result['error'] or str(len(result['issues'])) + ' issue(s)'}")
 
     if todo:
-        client = create_client(args.model)
+        client = create_client()
         with ThreadPoolExecutor(PARALLEL_TRIALS) as pool:
             list(pool.map(run, todo))
 

@@ -29,7 +29,7 @@ class SimpleTest(unittest.TestCase):
         self.answer, self.finish_reasons = "", ["stop"]  # The last reason is repeated.
         client = Fake(chat=Fake(completions=Fake(create=self.create)))
         for name, value in {
-            "SHEETS_DIR": self.folder, "RUNS_DIR": self.folder, "SHEETS": ["a.md"], "create_client": lambda model: client,
+            "SHEETS_DIR": self.folder, "RUNS_DIR": self.folder, "SHEETS": ["a.md"], "create_client": lambda: client,
         }.items():
             patcher = patch.object(simple, name, value)
             patcher.start()
